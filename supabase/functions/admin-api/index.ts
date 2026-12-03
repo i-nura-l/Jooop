@@ -12,11 +12,13 @@
 // POST { action: "notify", survey_id }                              -> re-sends invitations
 // POST { action: "close", survey_id }                               -> close + settle
 // POST { action: "verify_orderer", orderer_id, verified }
+// POST { action: "bot_status" }  /  { action: "connect_bot" }      -> webhook, commands, menu button
 
 import { config } from "../_shared/config.ts";
 import { db } from "../_shared/db.ts";
 import { cors, json } from "../_shared/http.ts";
 import { inviteToSurvey, notifyPayout } from "../_shared/notify.ts";
+import { botStatus, connectBot } from "../_shared/telegram_setup.ts";
 
 async function overview() {
   const q = async (p: PromiseLike<{ data: any; error: any }>) => { const { data, error } = await p; if (error) throw error; return data; };
@@ -50,6 +52,8 @@ Deno.serve(async (req) => {
   try {
     switch (b.action) {
       case "overview": return json(await overview());
+      case "bot_status": return json(await botStatus());
+      case "connect_bot": return json(await connectBot());
       case "moderate":
         if (!["approved", "rejected"].includes(b.verdict)) return json({ error: "verdict must be approved or rejected" }, 400);
         await rpc("record_moderation", { p_survey: b.survey_id, p_reviewer: "human", p_model: null, p_verdict: b.verdict, p_flags: [], p_notes: b.notes ?? null });

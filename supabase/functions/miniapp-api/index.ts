@@ -8,12 +8,14 @@
 // POST { action: "submit", response_id, answers }         -> "accepted" | "submitted"
 // POST { action: "wallet" }                               -> balance, payout phone (masked), history
 // POST { action: "withdraw", provider? }                  -> withdraws the whole balance to the phone's wallet
+// POST { action: "bot" }  (no initData)                   -> { username } so the website can link to the bot
 
 import { db, profileOf, respondentByTelegram } from "../_shared/db.ts";
-import { verifyInitData } from "../_shared/telegram.ts";
+import { tg, verifyInitData } from "../_shared/telegram.ts";
 import { config } from "../_shared/config.ts";
 
 const maskPhone = (p: string) => p.replace(/^(\+\d{6})\d+(\d{2})$/, "$1•••$2");
+let botUsername: string | null = null;
 const PROVIDERS = ["mbank", "odengi", "optima", "bakai", "other"];
 
 const cors = {
@@ -30,6 +32,12 @@ Deno.serve(async (req) => {
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+
+  if (body.action === "bot") {
+    if (!Deno.env.get("TELEGRAM_BOT_TOKEN")) return json({ username: null });
+    botUsername ??= (await tg("getMe", {})).result?.username ?? null;
+    return json({ username: botUsername });
+  }
 
   let tgUser;
   try { tgUser = await verifyInitData(String(body.initData ?? "")); }

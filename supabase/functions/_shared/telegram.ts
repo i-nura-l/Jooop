@@ -31,6 +31,12 @@ async function hmac(key: ArrayBuffer | Uint8Array, data: string): Promise<ArrayB
 }
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 
+/** Secret Telegram sends back in the x-telegram-bot-api-secret-token header. Derived from the bot token unless set. */
+export async function webhookSecret(): Promise<string> {
+  if (config.webhookSecretOverride) return config.webhookSecretOverride;
+  return hex(await hmac(new TextEncoder().encode("jooop-webhook"), config.botToken)).slice(0, 48);
+}
+
 export type MiniAppUser = { id: number; first_name?: string; username?: string; language_code?: string };
 
 /**

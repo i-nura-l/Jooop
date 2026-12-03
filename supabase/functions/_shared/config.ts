@@ -1,8 +1,8 @@
 // All deployment-specific values come from environment variables (Supabase function secrets).
 // Nothing here is decided yet: bot name, token and domain are set when the founder picks them.
 //
-//   supabase secrets set TELEGRAM_BOT_TOKEN=123:abc TELEGRAM_WEBHOOK_SECRET=<random> \
-//     WEBAPP_URL=https://<your-domain-or-github-pages>/app/ ADMIN_SECRET=<random>
+//   Required: TELEGRAM_BOT_TOKEN (from @BotFather) and ADMIN_SECRET (any long password you choose).
+//   Optional: WEBAPP_URL (defaults to GitHub Pages), TELEGRAM_WEBHOOK_SECRET (derived from the token if unset).
 //
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided automatically inside Supabase Edge Functions.
 
@@ -14,12 +14,14 @@ function env(name: string, required = true): string {
 
 export const config = {
   get botToken() { return env("TELEGRAM_BOT_TOKEN"); },
-  get webhookSecret() { return env("TELEGRAM_WEBHOOK_SECRET"); },
-  /** Public URL of site/app/ (GitHub Pages now, own domain later). Optional: without it the bot hides Mini App buttons. */
-  get webAppUrl() { return env("WEBAPP_URL", false).replace(/\/?$/, "/"); },
+  /** Optional. When unset, webhookSecret() in telegram.ts derives one from the bot token. */
+  get webhookSecretOverride() { return env("TELEGRAM_WEBHOOK_SECRET", false); },
+  /** Public URL of site/app/. Defaults to GitHub Pages; set WEBAPP_URL once the domain is chosen. */
+  get webAppUrl() { return (env("WEBAPP_URL", false) || "https://i-nura-l.github.io/Jooop/app/").replace(/\/?$/, "/"); },
   /** Only for local tests against a fake Telegram server. */
   get telegramApiBase() { return env("TELEGRAM_API_BASE", false) || "https://api.telegram.org"; },
-  get adminSecret() { return env("ADMIN_SECRET"); },
+  /** Empty when unset: the admin API then refuses every call. */
+  get adminSecret() { return env("ADMIN_SECRET", false); },
   get supabaseUrl() { return env("SUPABASE_URL"); },
   get serviceRoleKey() { return env("SUPABASE_SERVICE_ROLE_KEY"); },
   get anonKey() { return env("SUPABASE_ANON_KEY"); },

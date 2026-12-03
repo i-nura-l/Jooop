@@ -361,6 +361,12 @@ footer a { color: var(--muted); }
       if (me.language && S[me.language]) setLang(me.language);
     } else if (st.mode === "live") {
       st.surveys = await rpcPublic("list_open_surveys");
+      if (!CFG.botUsername) {
+        try {
+          const r = await fetch(functionsUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "bot" }) });
+          CFG.botUsername = (await r.json()).username || "";
+        } catch (e) {}
+      }
     } else {
       st.surveys = DEMO;
     }

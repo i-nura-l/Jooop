@@ -46,7 +46,7 @@
 
   function render() {
     const s = data.stats;
-    const tabs = [["moderation", "Moderation", data.moderation.length], ["deposits", "Deposits", data.deposits.length], ["payouts", "Payouts", data.payouts.length], ["surveys", "Surveys", data.surveys.length], ["orderers", "Orderers", data.orderers.length]];
+    const tabs = [["moderation", "Moderation", data.moderation.length], ["deposits", "Deposits", data.deposits.length], ["payouts", "Payouts", data.payouts.length], ["surveys", "Surveys", data.surveys.length], ["orderers", "Orderers", data.orderers.length], ["bot", "Telegram bot", ""]];
     view.innerHTML = `
       <div class="kpis">
         <div class="kpi"><span class="k">Respondents</span><span class="v">${fmt(s.respondents)}</span><span class="muted">${fmt(s.profiles_complete)} with full profile</span></div>
@@ -57,12 +57,12 @@
         <div class="kpi"><span class="k">Payouts to send</span><span class="v">${fmt(s.pending_payouts_som)}</span></div>
         <div class="kpi"><span class="k">Revenue</span><span class="v">${fmt(s.revenue_total)}</span></div>
       </div>
-      <div class="tabs-row" role="tablist">${tabs.map(([k, l, n]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}<span class="count">${n}</span></button>`).join("")}
+      <div class="tabs-row" role="tablist">${tabs.map(([k, l, n]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}${n === "" ? "" : `<span class="count">${n}</span>`}</button>`).join("")}
         <button class="btn btn-ghost btn-sm" id="reload" style="margin-left:auto">Refresh</button></div>
       <div id="pane" style="display:grid;gap:12px"></div>`;
     view.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; render(); }));
     view.querySelector("#reload").addEventListener("click", load);
-    ({ moderation: paneModeration, deposits: paneDeposits, payouts: panePayouts, surveys: paneSurveys, orderers: paneOrderers })[tab](view.querySelector("#pane"));
+    ({ moderation: paneModeration, deposits: paneDeposits, payouts: panePayouts, surveys: paneSurveys, orderers: paneOrderers, bot: paneBot })[tab](view.querySelector("#pane"));
   }
 
   function paneModeration(el) {
@@ -136,6 +136,34 @@
         <td><label class="check"><input type="checkbox" ${o.verified ? "checked" : ""}> verified</label></td></tr>`).join("")}
       </tbody></table></div>`;
     el.querySelectorAll("input[type=checkbox]").forEach((c) => c.addEventListener("change", () => act(c, "verify_orderer", { orderer_id: c.closest("tr").dataset.id, verified: c.checked })));
+  }
+
+  async function paneBot(el) {
+    el.innerHTML = `<section class="card"><p class="muted">Checking the bot…</p></section>`;
+    let b;
+    try { b = await api("bot_status"); } catch (e) { el.innerHTML = `<section class="card"><p class="err">${esc(e.message)}</p></section>`; return; }
+    const proj = CFG.supabaseUrl.replace(/^https:\/\/([^.]+).*$/, "$1");
+    const secretsUrl = `https://supabase.com/dashboard/project/${proj}/functions/secrets`;
+    let body;
+    if (!b.token_set) body = `<div class="callout info">No bot token yet. Create a bot with <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a>, then add it as the secret <span class="mono">TELEGRAM_BOT_TOKEN</span> in <a href="${secretsUrl}" target="_blank" rel="noopener">Supabase → Edge Functions → Secrets</a>. Come back here and press Connect.</div>`;
+    else if (!b.token_valid) body = `<div class="callout bad">Telegram rejected the token (${esc(b.error)}). Check <span class="mono">TELEGRAM_BOT_TOKEN</span> in <a href="${secretsUrl}" target="_blank" rel="noopener">Supabase secrets</a>.</div>`;
+    else body = `<p><b>@${esc(b.username)}</b> (${esc(b.name)}) · <a href="https://t.me/${encodeURIComponent(b.username)}" target="_blank" rel="noopener">open in Telegram</a></p>
+      <p>${b.connected ? `<span class="pill ok">Connected</span>` : `<span class="pill bad">Not connected</span>`} <span class="muted">${b.pending_updates} pending updates</span></p>
+      ${b.last_error ? `<p class="err">Last delivery error: ${esc(b.last_error)}</p>` : ""}
+      <p class="muted">Mini App: <span class="mono">${esc(b.webapp_url)}</span></p>`;
+    el.innerHTML = `<section class="card"><h2>Telegram bot</h2>${body}
+      ${b.token_valid ? `<div class="row"><button class="btn btn-primary btn-sm" id="connect">${b.connected ? "Re-apply settings" : "Connect bot"}</button></div>
+      <p class="muted">Sets the webhook, the commands and descriptions in Kyrgyz, Russian and English, and the menu button. Safe to repeat.</p>` : ""}</section>`;
+    const c = el.querySelector("#connect");
+    if (c) c.addEventListener("click", async () => {
+      c.disabled = true;
+      try {
+        const r = await api("connect_bot");
+        const bad = Object.entries(r.steps).filter(([, v]) => v !== true);
+        toast(bad.length ? `Failed: ${bad.map(([k, v]) => k + " (" + v + ")").join(", ")}` : "Bot connected");
+      } catch (e) { toast(e.message); }
+      paneBot(el);
+    });
   }
 
   document.getElementById("lock").addEventListener("click", () => { sessionStorage.removeItem("jooop.admin"); secret = ""; renderLogin(); });

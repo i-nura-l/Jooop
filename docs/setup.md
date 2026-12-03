@@ -29,7 +29,21 @@ Nothing here costs money. Still undecided and kept as plain config: the **bot na
 4. Free projects pause after a week without activity and have no backups. Run `supabase db dump`
    regularly until you move to Pro.
 
-## 3. Telegram bot
+## Live project (2026-12-03)
+
+Already done: Supabase project `jooop` (ref `bmbcfbnqsssowtukzhkp`, Frankfurt, Free plan) has the schema, the
+three demo surveys and all five functions; `site/app/config.js` points at it; Auth Site URL is the cabinet URL.
+What is left is two secrets and one click:
+
+1. Create the bot with @BotFather.
+2. In [Edge Functions → Secrets](https://supabase.com/dashboard/project/bmbcfbnqsssowtukzhkp/functions/secrets)
+   add `TELEGRAM_BOT_TOKEN` (from BotFather) and `ADMIN_SECRET` (any long password you pick; you type it into
+   the admin console). Nothing else is needed: the webhook secret is derived from the token and the Mini App
+   URL defaults to GitHub Pages (set `WEBAPP_URL` once you have a domain).
+3. Open the admin console → **Telegram bot** tab → **Connect bot**. It sets the webhook, commands and
+   descriptions in three languages and the menu button. The website finds the bot username by itself.
+
+## 3. Telegram bot (fresh project, from a terminal)
 
 1. Create the bot with @BotFather and copy the token.
 2. Deploy everything (schema, secrets, five functions, webhook, commands, menu button):

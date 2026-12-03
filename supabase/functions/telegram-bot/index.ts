@@ -11,7 +11,7 @@
 
 import { config } from "../_shared/config.ts";
 import { db, hasConsent, profileOf, recordConsent, respondentByTelegram, type Profile, type Respondent } from "../_shared/db.ts";
-import { escapeHtml, grid, inline, send, tg, toE164, type InlineButton } from "../_shared/telegram.ts";
+import { escapeHtml, grid, inline, send, tg, toE164, webhookSecret, type InlineButton } from "../_shared/telegram.ts";
 import { OPTIONS, pickLang, t, type Lang } from "../_shared/i18n.ts";
 import { onSurveyCallback, onSurveyText, startSurvey } from "./survey.ts";
 
@@ -296,7 +296,7 @@ async function onCallback(cb: any) {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("ok");
-  if (req.headers.get("x-telegram-bot-api-secret-token") !== config.webhookSecret) {
+  if (req.headers.get("x-telegram-bot-api-secret-token") !== await webhookSecret()) {
     return new Response("forbidden", { status: 403 });
   }
   const update = await req.json();

@@ -11,7 +11,7 @@ import { db } from "../_shared/db.ts";
 import { aiReview, ruleReview } from "../_shared/moderation.ts";
 
 Deno.serve(async (req) => {
-  if (req.headers.get("x-admin-secret") !== config.adminSecret) return new Response("forbidden", { status: 403 });
+  if (!config.adminSecret || req.headers.get("x-admin-secret") !== config.adminSecret) return new Response("forbidden", { status: 403 });
   const body = await req.json().catch(() => ({}));
   let q = db().from("surveys").select("id,title,description,questions").eq("status", "pending_moderation");
   if (body.survey_id) q = q.eq("id", body.survey_id);
