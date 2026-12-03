@@ -3,7 +3,7 @@
 # and descriptions in Kyrgyz, Russian and English. Safe to re-run.
 #
 #   TELEGRAM_BOT_TOKEN=123:abc TELEGRAM_WEBHOOK_SECRET=... SUPABASE_URL=https://<ref>.supabase.co \
-#   WEBAPP_URL=https://<user>.github.io/Jooop/app/ ./scripts/setup-telegram.sh
+#   WEBAPP_URL=https://jooop.me/app/ ./scripts/setup-telegram.sh
 set -euo pipefail
 : "${TELEGRAM_BOT_TOKEN:?set TELEGRAM_BOT_TOKEN}" "${TELEGRAM_WEBHOOK_SECRET:?set TELEGRAM_WEBHOOK_SECRET}" "${SUPABASE_URL:?set SUPABASE_URL}"
 API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"

@@ -5,10 +5,10 @@ Nothing here costs money. Still undecided and kept as plain config: the **bot na
 
 | Part | Where it runs | URL |
 |---|---|---|
-| Pitch + demos | GitHub Pages | `https://i-nura-l.github.io/Jooop/` |
-| Survey list + Telegram Mini App | GitHub Pages | `.../Jooop/app/` |
-| Orderer cabinet | GitHub Pages | `.../Jooop/cabinet/` |
-| Admin console | GitHub Pages (needs the admin secret) | `.../Jooop/admin/` |
+| Pitch + demos | GitHub Pages | `https://jooop.me/` (custom domain; the old `i-nura-l.github.io/Jooop/` address redirects here) |
+| Survey list + Telegram Mini App | GitHub Pages | `https://jooop.me/app/` |
+| Orderer cabinet | GitHub Pages | `https://jooop.me/cabinet/` |
+| Admin console | GitHub Pages (needs the admin secret) | `https://jooop.me/admin/` |
 | Database, auth, APIs, bot | Supabase Free | `https://<ref>.supabase.co` |
 
 ## 1. GitHub Pages
@@ -22,7 +22,7 @@ Nothing here costs money. Still undecided and kept as plain config: the **bot na
 1. Create a project (Free). Frankfurt (`eu-central-1`) is the closest region. Data is then stored outside
    Kyrgyzstan, which is why the bot asks for cross-border consent.
 2. **Authentication → URL configuration**: set Site URL to the cabinet URL
-   (`https://i-nura-l.github.io/Jooop/cabinet/`) and add it to Redirect URLs. Confirmation and password
+   (`https://jooop.me/cabinet/`) and add it to Redirect URLs. Confirmation and password
    reset emails link back there.
 3. The built-in email sender only allows a few emails per hour. Fine for the first orderers; add a free
    SMTP provider (e.g. Resend or Brevo free tier) under **Authentication → SMTP** before a launch push.
@@ -39,9 +39,16 @@ What is left is two secrets and one click:
 2. In [Edge Functions → Secrets](https://supabase.com/dashboard/project/bmbcfbnqsssowtukzhkp/functions/secrets)
    add `TELEGRAM_BOT_TOKEN` (from BotFather) and `ADMIN_SECRET` (any long password you pick; you type it into
    the admin console). Nothing else is needed: the webhook secret is derived from the token and the Mini App
-   URL defaults to GitHub Pages (set `WEBAPP_URL` once you have a domain).
+   URL defaults to `https://jooop.me/app/` (set `WEBAPP_URL` to override).
 3. Open the admin console → **Telegram bot** tab → **Connect bot**. It sets the webhook, commands and
    descriptions in three languages and the menu button. The website finds the bot username by itself.
+
+### Custom domain jooop.me
+
+Registered at Namecheap (GitHub Student Pack, free for the first year). DNS: four `A` records for `@` pointing to
+`185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`, plus `CNAME www → i-nura-l.github.io.`
+GitHub Pages has `jooop.me` as its custom domain with HTTPS enforced (`site/CNAME` holds the same name). Supabase
+Auth Site URL is `https://jooop.me/cabinet/`; redirect URLs allow `https://jooop.me/**`.
 
 ## 3. Telegram bot (fresh project, from a terminal)
 
@@ -49,7 +56,7 @@ What is left is two secrets and one click:
 2. Deploy everything (schema, secrets, five functions, webhook, commands, menu button):
 
    ```sh
-   export SUPABASE_PROJECT_REF=<ref> TELEGRAM_BOT_TOKEN=<token> WEBAPP_URL=https://i-nura-l.github.io/Jooop/app/
+   export SUPABASE_PROJECT_REF=<ref> TELEGRAM_BOT_TOKEN=<token> WEBAPP_URL=https://jooop.me/app/
    ./scripts/deploy.sh
    ```
 
