@@ -1,1 +1,41 @@
 # Jooop
+
+Paid, verified survey respondents in Kyrgyzstan. Respondents join through Telegram with their phone
+number (their unique ID and payout address) and get paid for answering surveys they qualify for.
+Orderers (NGOs, agencies, researchers, brands) prepay into escrow and get quality-checked answers,
+never respondent identities.
+
+This repo is **Stage 1: free-tier MVP**. Everything runs on free plans: GitHub Pages, Supabase Free,
+Telegram Bot API.
+
+## What's here
+
+| Path | What it is |
+|---|---|
+| `site/index.html` | Interactive investor pitch page: problem, how it works, privacy model, pricing/escrow calculator, business model, roadmap, risks |
+| `site/app/` | Survey browsing page and Telegram Mini App. Demo mode without config; live with Supabase |
+| `supabase/migrations/` | Database schema: respondents keyed by verified phone, profiles, consent log, surveys with targeting and quotas, responses with quality checks, AI moderation records, double-entry escrow ledger, payouts, paid add-ons |
+| `supabase/seed.sql` | Three demo surveys (fixed pay, best-answers bonus, prize draw), funded and live |
+| `supabase/functions/telegram-bot/` | Bot: phone verification via Telegram contact, consent, profile onboarding (KY/RU/EN), matched surveys, balance, withdrawals, data deletion |
+| `supabase/functions/miniapp-api/` | API for the Mini App, authenticated with Telegram `initData` |
+| `supabase/functions/moderate-survey/` | Survey content check (keyword rules now, LLM hook stubbed) |
+| `scripts/test-db.sh` | Runs schema + seed + workflow tests on a local PostgreSQL |
+| `docs/` | [Setup guide](docs/setup.md), [survey JSON format](docs/survey-format.md), [open questions](docs/open-questions.md) |
+
+## Quick look
+
+- Pitch page: open `site/index.html` in a browser (or the GitHub Pages URL once enabled).
+- Survey page demo: open `site/app/index.html`. With empty `site/app/config.js` it shows sample surveys you can click through.
+- Database tests: `./scripts/test-db.sh` (needs PostgreSQL 14+ binaries installed; no Docker).
+
+## How money flows
+
+1. Orderer creates a survey, it passes moderation, orderer pays `price × completes + 15% reward buffer` into the survey's escrow account.
+2. Each accepted response moves the respondent's reward to their wallet and Jooop's fee to revenue.
+3. Payout modes: **fixed per valid answer** (default); **best answers** (70% base to all, 30% pool to the top 10% by orderer rating/quality); **random draw** (50% base, 50% pool as prizes to 1 in 20, seeded and auditable; needs a legal check first).
+4. On settlement, unused escrow is credited back to the orderer.
+5. Respondents withdraw to the wallet linked to their phone; in Stage 1 an admin pays them in batches and marks each payout paid.
+
+The ledger is append-only and every transaction must sum to zero (enforced in the database).
+
+See [docs/setup.md](docs/setup.md) to deploy.

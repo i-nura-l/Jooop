@@ -1,0 +1,16 @@
+# Supabase CLI settings for local development (`supabase start`) and deploys.
+project_id = "jooop"
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+# Telegram calls these without a Supabase JWT; each function checks its own secret or Telegram signature.
+[functions.telegram-bot]
+verify_jwt = false
+
+[functions.miniapp-api]
+verify_jwt = false
+
+[functions.moderate-survey]
+verify_jwt = false

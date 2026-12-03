@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jooop Investor Pitch</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Jooop: verified, paid survey respondents in Kyrgyzstan, on demand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: long scrolling pitch, one idea per band, sticky section nav; motif = the tunduk (yurt crown) ring as Jooop's mark */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #111a2b;
+  --muted: #586379;
+  --line: #dde2ea;
+  --accent: #c4122f;      /* felt red */
+  --accent-soft: #fbe7ea;
+  --gold: #e7a300;        /* sun */
+  --gold-soft: #fdf3d8;
+  --sky: #2160c4;
+  --sky-soft: #e5eefb;
+  --ok: #18865a;
+  --warn: #b26a00;
+  --band: #111a2b;
+  --band-ink: #f4f6f9;
+  --band-muted: #a9b3c6;
+  --f-display: "Unbounded", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 14px;
+  --maxw: 1080px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d121c; --surface: #151c2a; --ink: #e9edf4; --muted: #9aa5ba; --line: #263044;
+    --accent: #ff4d63; --accent-soft: #3a1720; --gold: #ffc23d; --gold-soft: #33290e;
+    --sky: #6fa0ff; --sky-soft: #16264a; --ok: #3ccf8e; --warn: #f0a63a;
+    --band: #060a12; --band-ink: #e9edf4; --band-muted: #8f9ab0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d121c; --surface: #151c2a; --ink: #e9edf4; --muted: #9aa5ba; --line: #263044;
+  --accent: #ff4d63; --accent-soft: #3a1720; --gold: #ffc23d; --gold-soft: #33290e;
+  --sky: #6fa0ff; --sky-soft: #16264a; --ok: #3ccf8e; --warn: #f0a63a;
+  --band: #060a12; --band-ink: #e9edf4; --band-muted: #8f9ab0;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--f-body); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.12; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.6rem, 3.4vw, 2.4rem); font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p { margin: 0; }
+a { color: var(--sky); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.eyebrow { font: 600 0.75rem/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 1.12rem; color: var(--muted); max-width: 62ch; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+section { padding-block: clamp(56px, 8vw, 96px); scroll-margin-top: 56px; }
+.sec-head { display: grid; gap: 14px; margin-bottom: 36px; }
+
+/* nav */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; gap: 18px; height: 56px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 800 1.15rem/1 var(--f-display); color: var(--ink); text-decoration: none; flex-shrink: 0; }
+.nav-links { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; margin-left: auto; }
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a { font-size: 0.86rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+.nav-links a:hover, .nav-links a.on { color: var(--ink); background: var(--bg); }
+
+/* hero */
+.hero { margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + clamp(48px, 7vw, 88px)); padding-bottom: clamp(48px, 7vw, 80px); background: var(--band); color: var(--band-ink); position: relative; overflow: hidden; }
+.hero .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: center; }
+.hero h1 { font-size: clamp(2.1rem, 5.6vw, 4rem); font-weight: 800; }
+.hero h1 em { font-style: normal; color: var(--gold); }
+.hero .lede { color: var(--band-muted); margin-top: 20px; }
+.hero .eyebrow { color: var(--gold); margin-bottom: 18px; display: block; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 700 0.95rem/1 var(--f-body); padding: 13px 20px; border-radius: 999px; border: 1.5px solid transparent; cursor: pointer; text-decoration: none; transition: transform .15s ease, background .15s ease; }
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-ghost { background: transparent; color: var(--band-ink); border-color: color-mix(in srgb, var(--band-ink) 35%, transparent); }
+.hero-stat { display: grid; gap: 12px; }
+.hero-stat .row { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px; padding: 18px 20px; border-radius: var(--r); background: color-mix(in srgb, var(--band-ink) 6%, transparent); border: 1px solid color-mix(in srgb, var(--band-ink) 12%, transparent); }
+.hero-stat .big { font: 800 clamp(1.8rem, 4vw, 2.6rem)/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.hero-stat .lbl { color: var(--band-muted); font-size: 0.9rem; }
+.hero-stat .row.hot { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.tunduk-bg { position: absolute; right: -140px; top: -140px; width: 520px; height: 520px; opacity: 0.07; pointer-events: none; color: var(--band-ink); }
+
+/* problem funnel */
+.toggle { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); gap: 4px; flex-wrap: wrap; }
+.toggle button { font: 600 0.9rem/1 var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 10px 16px; border-radius: 999px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.funnel { display: grid; gap: 10px; margin-top: 24px; }
+.f-row { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 16px; align-items: center; }
+.f-label { font-weight: 600; font-size: 0.95rem; }
+.f-label small { display: block; color: var(--muted); font-weight: 500; font-size: 0.8rem; }
+.f-track { height: 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; position: relative; }
+.f-bar { height: 100%; background: var(--sky); border-radius: 9px; transition: width .6s cubic-bezier(.2,.7,.2,1), background .3s; min-width: 4px; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; }
+.f-bar span { font: 600 0.85rem/1 var(--f-mono); color: #fff; white-space: nowrap; }
+.f-bar.small span { position: absolute; left: calc(var(--w) + 10px); color: var(--ink); }
+.f-bar.final { background: var(--accent); }
+.f-bar.good { background: var(--ok); }
+.callout { margin-top: 24px; padding: 16px 18px; border-radius: var(--r); background: var(--gold-soft); color: var(--ink); font-size: 0.95rem; display: grid; gap: 4px; }
+.callout b { font-weight: 700; }
+.pain-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+.pain { padding: 20px; border-top: 3px solid var(--accent); background: var(--surface); border-radius: 0 0 var(--r) var(--r); display: grid; gap: 8px; align-content: start; }
+.pain p { color: var(--muted); font-size: 0.95rem; }
+
+/* how it works */
+.how { background: var(--surface); border-block: 1px solid var(--line); }
+.steps { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 28px; margin-top: 28px; align-items: start; }
+.step-list { display: grid; gap: 6px; counter-reset: s; }
+.step-btn { text-align: left; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: var(--ink); font: 600 0.95rem/1.3 var(--f-body); cursor: pointer; }
+.step-btn .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 0.8rem/1 var(--f-mono); background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.step-btn[aria-selected="true"] { background: var(--bg); border-color: var(--line); }
+.step-btn[aria-selected="true"] .n { background: var(--accent); color: #fff; border-color: var(--accent); }
+.step-panel { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; display: grid; grid-template-columns: 1fr minmax(0, 260px); gap: 24px; min-height: 300px; }
+.step-panel h3 { font-size: 1.25rem; }
+.step-panel .txt { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.step-panel ul { margin: 0; padding-left: 18px; color: var(--muted); display: grid; gap: 6px; }
+.phone { border-radius: 26px; border: 2px solid var(--line); background: var(--surface); padding: 14px 12px; display: grid; gap: 8px; align-content: start; font-size: 0.85rem; min-height: 280px; }
+.phone .bar { font: 600 0.72rem/1 var(--f-mono); color: var(--muted); display: flex; justify-content: space-between; padding: 0 4px 6px; border-bottom: 1px solid var(--line); }
+.bubble { padding: 9px 11px; border-radius: 12px; background: var(--bg); max-width: 92%; line-height: 1.4; }
+.bubble.me { justify-self: end; background: var(--sky); color: #fff; }
+.bubble.sys { background: var(--gold-soft); }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 600 0.75rem/1 var(--f-body); padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.mini-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.mini-table td { padding: 5px 4px; border-bottom: 1px solid var(--line); }
+.mini-table td:last-child { text-align: right; font-family: var(--f-mono); }
+
+/* privacy */
+.priv { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 12px; align-items: stretch; margin-top: 12px; }
+.pcol { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.pcol.mid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.pcol.mid .k { color: color-mix(in srgb, var(--bg) 65%, transparent); }
+.pcol h3 { font-size: 0.95rem; }
+.k { font: 600 0.7rem/1 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.field { display: flex; justify-content: space-between; gap: 8px; font-size: 0.88rem; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.pcol.mid .field { border-color: color-mix(in srgb, var(--bg) 20%, transparent); }
+.field .v { font-family: var(--f-mono); font-size: 0.8rem; }
+.lock { color: var(--accent); }
+.arrow { display: grid; place-items: center; color: var(--muted); font: 700 1.4rem/1 var(--f-mono); }
+
+/* why unique */
+.compare-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); margin-top: 8px; }
+table.compare { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 0.92rem; }
+.compare th, .compare td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.compare thead th { font: 600 0.75rem/1.2 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+.compare th.us, .compare td.us { background: var(--accent-soft); }
+.compare tbody th { font-weight: 600; }
+.y { color: var(--ok); font-weight: 700; }
+.n { color: var(--muted); }
+.feat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+.feat { padding: 22px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+.feat p { color: var(--muted); font-size: 0.95rem; }
+.feat .tag { justify-self: start; font: 600 0.7rem/1 var(--f-mono); padding: 5px 8px; border-radius: 6px; background: var(--sky-soft); color: var(--sky); }
+.feat.hero-feat { grid-column: 1 / -1; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.feat.hero-feat p { color: color-mix(in srgb, var(--bg) 72%, transparent); }
+.feat.hero-feat .tag { background: var(--gold); color: #111; }
+
+/* calculator */
+.calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; margin-top: 8px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; display: grid; gap: 20px; align-content: start; min-width: 0; }
+.ctrl { display: grid; gap: 8px; }
+.ctrl label, .ctrl .lab { font-weight: 600; font-size: 0.92rem; display: flex; justify-content: space-between; gap: 8px; }
+.ctrl output { font-family: var(--f-mono); color: var(--accent); }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: 600 0.85rem/1 var(--f-body); padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.hint { color: var(--muted); font-size: 0.83rem; }
+.total { display: grid; gap: 4px; }
+.total .big { font: 800 clamp(1.8rem, 4vw, 2.4rem)/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.stack { display: flex; height: 26px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.stack div { transition: flex-grow .4s ease; min-width: 2px; }
+.legend { display: grid; gap: 6px; font-size: 0.88rem; }
+.legend .li { display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; align-items: center; }
+.legend .sw { width: 12px; height: 12px; border-radius: 3px; }
+.legend .v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.dist { display: grid; gap: 8px; }
+.dist-bars { display: flex; align-items: flex-end; gap: 2px; height: 90px; padding-top: 6px; border-bottom: 1px solid var(--line); }
+.dist-bars div { flex: 1; background: var(--sky); border-radius: 2px 2px 0 0; min-height: 2px; transition: height .4s ease; }
+.dist-bars div.top { background: var(--gold); }
+.note-warn { font-size: 0.83rem; color: var(--warn); }
+
+/* business */
+.biz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.streams { display: grid; gap: 8px; }
+.stream { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.stream b { font-weight: 700; }
+.stream .st { font: 600 0.72rem/1 var(--f-mono); color: var(--muted); align-self: center; }
+.stream p { grid-column: 1 / -1; color: var(--muted); font-size: 0.88rem; }
+.unit { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; display: grid; gap: 14px; align-content: start; }
+.wf { display: grid; gap: 8px; }
+.wf-row { display: grid; grid-template-columns: minmax(0, 150px) 1fr auto; gap: 10px; align-items: center; font-size: 0.88rem; }
+.wf-track { height: 18px; position: relative; }
+.wf-bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.wf-row .v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; min-width: 56px; }
+.seg-table { overflow-x: auto; margin-top: 28px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.seg-table table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.9rem; }
+.seg-table th, .seg-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+.seg-table thead th { font: 600 0.72rem/1.2 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+.pri { font: 700 0.72rem/1 var(--f-mono); padding: 4px 7px; border-radius: 6px; }
+.pri.p1 { background: var(--accent-soft); color: var(--accent); }
+.pri.p2 { background: var(--sky-soft); color: var(--sky); }
+.pri.p3 { background: var(--bg); color: var(--muted); }
+
+/* roadmap */
+.road { background: var(--band); color: var(--band-ink); }
+.road .lede { color: var(--band-muted); }
+.road .eyebrow { color: var(--gold); }
+.tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 20px; position: relative; }
+.tl::before { content: ""; position: absolute; left: 0; right: 0; top: 22px; height: 2px; background: color-mix(in srgb, var(--band-ink) 18%, transparent); }
+.tl button { position: relative; background: transparent; border: 0; color: var(--band-ink); text-align: left; padding: 0 12px 0 0; cursor: pointer; font: inherit; display: grid; gap: 10px; align-content: start; }
+.tl .dot { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--band); border: 2px solid color-mix(in srgb, var(--band-ink) 30%, transparent); font: 700 0.8rem/1 var(--f-mono); }
+.tl button[aria-selected="true"] .dot { background: var(--gold); color: #111; border-color: var(--gold); }
+.tl .nm { font: 700 0.95rem/1.2 var(--f-display); }
+.tl .when { font-size: 0.8rem; color: var(--band-muted); }
+.tl .now { justify-self: start; font: 700 0.65rem/1 var(--f-mono); letter-spacing: 0.08em; padding: 4px 6px; border-radius: 4px; background: var(--accent); color: #fff; }
+.stage-detail { margin-top: 28px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
+.sd-box { border: 1px solid color-mix(in srgb, var(--band-ink) 16%, transparent); border-radius: var(--r); padding: 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.sd-box ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--band-muted); }
+.sd-box.gate { background: color-mix(in srgb, var(--gold) 12%, transparent); border-color: color-mix(in srgb, var(--gold) 40%, transparent); }
+.sd-box .k { color: var(--gold); }
+.cost { font: 700 1.1rem/1 var(--f-mono); color: var(--gold); }
+
+/* risks + ask */
+.risk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+details.risk { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; }
+details.risk summary { cursor: pointer; padding: 14px 0; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+details.risk summary::after { content: "+"; font-family: var(--f-mono); color: var(--muted); }
+details.risk[open] summary::after { content: "−"; }
+details.risk p { padding-bottom: 14px; color: var(--muted); font-size: 0.93rem; }
+.ask { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start; }
+.ask-card { background: var(--ink); color: var(--bg); border-radius: var(--r); padding: 26px; display: grid; gap: 14px; }
+.ask-card ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: color-mix(in srgb, var(--bg) 78%, transparent); }
+footer { padding-block: 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+@media (max-width: 860px) {
+  .hero .wrap, .steps, .calc, .biz, .stage-detail, .ask { grid-template-columns: 1fr; }
+  .pain-grid { grid-template-columns: 1fr; }
+  .feat-grid, .risk-grid { grid-template-columns: 1fr; }
+  .step-panel { grid-template-columns: 1fr; }
+  .priv { grid-template-columns: 1fr; }
+  .arrow { transform: rotate(90deg); padding: 2px 0; }
+  .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
+  .tl::before { display: none; }
+  .f-row { grid-template-columns: 1fr; gap: 6px; }
+  .tunduk-bg { width: 340px; height: 340px; right: -120px; top: -80px; }
+}
+@media (max-width: 520px) { .step-list { grid-template-columns: 1fr; } .wf-row { grid-template-columns: minmax(0, 110px) 1fr auto; } }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Jooop home">
+      <svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="20" cy="20" r="7" fill="var(--gold)"/><path d="M6 14 L34 26 M6 26 L34 14 M10 9 L30 31 M10 31 L30 9" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
+      Jooop
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#unique">Why Jooop</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#business">Business</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#risks">Risks</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <svg class="tunduk-bg" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="40"/><path d="M14 66 L186 134 M14 134 L186 66 M40 30 L160 170 M40 170 L160 30"/></g></svg>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Kyrgyzstan · paid survey panel · 2026</span>
+      <h1>The right 300 people, <em>verified</em>, by Friday.</h1>
+      <p class="lede">Jooop pays real people in Kyrgyzstan to answer surveys, and sells researchers, NGOs and brands a verified sample they can trust. Respondents join through Telegram with their phone number, which is also where their money goes.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#how">See how it works</a>
+        <a class="btn btn-ghost" href="#pricing">Price a survey</a>
+      </div>
+    </div>
+    <div class="hero-stat" aria-label="The founding problem in numbers">
+      <div class="row"><div><div class="big mono" data-count="50000">50,000</div><div class="lbl">Telegram subscribers reached with a free survey post</div></div></div>
+      <div class="row hot"><div><div class="big mono" data-count="100">100</div><div class="lbl">responses came back, from people nobody could verify</div></div></div>
+      <div class="row"><div><div class="big mono">7.3M</div><div class="lbl">people in Kyrgyzstan, 6.5M online (DataReportal 2026). They are reachable, but there's no reason for them to answer.</div></div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">01 · The problem</span>
+      <h2>Reaching people is easy. Getting the right people to answer is not.</h2>
+      <p class="lede">The founder posted a research survey to Telegram channels with about 50,000 subscribers and got about 100 answers. Nobody knew who those 100 people were, so the data was close to useless.</p>
+    </div>
+
+    <div class="toggle" role="group" aria-label="Compare">
+      <button type="button" id="fTodayBtn" aria-pressed="true">Free post in Telegram today</button>
+      <button type="button" id="fJooopBtn" aria-pressed="false">Ordered through Jooop</button>
+    </div>
+    <div class="funnel" id="funnel" aria-live="polite"></div>
+    <div class="callout" id="funnelNote"></div>
+
+    <div class="pain-grid">
+      <div class="pain"><h3>Researchers and NGOs</h3><p>Baseline and endline surveys need 300 to 2,000 completes with known age, gender and region. Today that means slow, expensive phone fieldwork or unverifiable online links.</p></div>
+      <div class="pain"><h3>Students and startups</h3><p>Need 100 to 300 answers for a thesis or a product test. They beg in group chats and get friends, bots and people who click through in 40 seconds.</p></div>
+      <div class="pain"><h3>Respondents</h3><p>People are asked for their opinion all the time and get nothing back. Survey fatigue is rational when your time is free to everyone else.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">02 · How it works</span>
+      <h2>Two sides, one marketplace, with Jooop in the middle.</h2>
+      <p class="lede">Orderers describe who they need and prepay. Respondents get matched surveys in Telegram and are paid to their phone-linked wallet. Neither side sees the other.</p>
+    </div>
+    <div class="toggle" role="tablist" aria-label="Who is using Jooop">
+      <button type="button" role="tab" id="roleOrderer" aria-pressed="true" aria-selected="true">For orderers</button>
+      <button type="button" role="tab" id="roleResp" aria-pressed="false" aria-selected="false">For respondents</button>
+    </div>
+    <div class="steps">
+      <div class="step-list" role="tablist" id="stepList" aria-label="Steps"></div>
+      <div class="step-panel" id="stepPanel" role="tabpanel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">03 · Privacy by design</span>
+      <h2>The phone number is the key. The orderer never sees it.</h2>
+      <p class="lede">One verified phone number per account is the unique ID and the payout address, because most cards and wallets in Kyrgyzstan (MBank, O!Dengi, Optima) are linked to a phone. Jooop does the targeting internally, so the orderer only ever receives answers and the profile fields the respondent agreed to share.</p>
+    </div>
+    <div class="priv">
+      <div class="pcol">
+        <span class="k">Respondent gives Jooop</span>
+        <h3>Aibek, Telegram user</h3>
+        <div class="field"><span>Phone</span><span class="v">+996 555 ●●● ●12</span></div>
+        <div class="field"><span>Birth year</span><span class="v">1998</span></div>
+        <div class="field"><span>Gender</span><span class="v">Male</span></div>
+        <div class="field"><span>Region</span><span class="v">Osh oblast</span></div>
+        <div class="field"><span>Operator</span><span class="v">MegaCom</span></div>
+        <div class="field"><span>Bank / wallet</span><span class="v">MBank</span></div>
+        <div class="field"><span>Profession</span><span class="v">Teacher</span></div>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="pcol mid">
+        <span class="k">Jooop does, inside the platform</span>
+        <h3>Match, check, pay</h3>
+        <div class="field"><span>Match to survey filters</span><span class="v">✓</span></div>
+        <div class="field"><span>Check quotas</span><span class="v">✓</span></div>
+        <div class="field"><span>Fraud and quality score</span><span class="v">✓</span></div>
+        <div class="field"><span>AI check of survey content</span><span class="v">✓</span></div>
+        <div class="field"><span>Pay to phone wallet</span><span class="v">✓</span></div>
+        <p style="font-size:.85rem;opacity:.8">Operator and bank filters only use people who opted in to that kind of targeting.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="pcol">
+        <span class="k">Orderer receives</span>
+        <h3>Response R-7F3A</h3>
+        <div class="field"><span>Answers</span><span class="v">✓</span></div>
+        <div class="field"><span>Age band</span><span class="v">25–34</span></div>
+        <div class="field"><span>Region</span><span class="v">Osh oblast</span></div>
+        <div class="field"><span>Quality score</span><span class="v">0.91</span></div>
+        <div class="field"><span>Name, phone, Telegram</span><span class="v lock">never</span></div>
+        <div class="field"><span>Exact birth year</span><span class="v lock">never</span></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:20px"><b>What one phone number does not solve</b><span>One person can hold O!, Beeline and MegaCom SIMs. Jooop treats the phone as the payout address and account key, and adds device, behaviour and answer-quality checks to catch one person running several accounts.</span></div>
+  </div>
+</section>
+
+<section id="unique">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">04 · Why Jooop</span>
+      <h2>Survey tools are free. A verified sample is not, and nobody here sells one.</h2>
+      <p class="lede">Jooop is a quality-controlled respondent panel, not another form builder. What clients pay for is the guarantee that the answers came from the people they asked for.</p>
+    </div>
+    <div class="compare-wrap">
+      <table class="compare">
+        <thead><tr><th scope="col"></th><th scope="col">Free Telegram post</th><th scope="col">Google / Yandex Forms</th><th scope="col">Phone fieldwork agency</th><th scope="col">Global paid panels</th><th scope="col" class="us">Jooop</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Targets Kyrgyz regions and districts</th><td class="n">No</td><td class="n">No</td><td class="y">Yes</td><td class="n">Rarely</td><td class="us y">Yes</td></tr>
+          <tr><th scope="row">Know who answered</th><td class="n">No</td><td class="n">No</td><td class="y">Yes</td><td>Partly</td><td class="us y">Verified phone + profile</td></tr>
+          <tr><th scope="row">Fraud and quality checks</th><td class="n">No</td><td class="n">No</td><td>Manual</td><td>Yes</td><td class="us y">Per response, replaced free</td></tr>
+          <tr><th scope="row">Speed for 400 completes</th><td class="n">Unknown</td><td class="n">Unknown</td><td>2–6 weeks</td><td>N/A for KG</td><td class="us y">Days (target)</td></tr>
+          <tr><th scope="row">Respondent gets paid</th><td class="n">No</td><td class="n">No</td><td>Sometimes</td><td>Yes, abroad</td><td class="us y">Yes, to local wallet</td></tr>
+          <tr><th scope="row">Kyrgyz and Russian</th><td>Yes</td><td>Yes</td><td class="y">Yes</td><td class="n">Rarely</td><td class="us y">Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="feat-grid">
+      <div class="feat hero-feat"><span class="tag">Core differentiator</span><h3>Verified Sample Guarantee</h3><p>Order “400 completes, Bishkek, 18–45, quotas by gender and district, in Kyrgyz or Russian”. See a fixed price and delivery date before paying. Every response is fraud-scored and weighted to National Statistical Committee census figures, and any response that fails quality checks is replaced free.</p></div>
+      <div class="feat"><span class="tag">Quality</span><h3>Trust Score per respondent</h3><p>Combines device signals, attention checks, answer speed, straight-lining and an AI check on open answers. Higher trust unlocks better-paid surveys. Pay starts from the first survey.</p></div>
+      <div class="feat"><span class="tag">Consent</span><h3>Consent wallet</h3><p>Respondents fill their profile once and choose which fields can be used for targeting and which can be shared. Operator and bank targeting need a separate opt-in. The new Digital Code requires per-purpose consent anyway.</p></div>
+      <div class="feat"><span class="tag">Safety</span><h3>AI moderation of surveys</h3><p>Before a survey goes live, an AI reviewer flags questions that ask for personal identifiers, sensitive topics or political polling. Flagged surveys go to a human.</p></div>
+      <div class="feat"><span class="tag">Add-ons</span><h3>Analysis, audit and design services</h3><p>Orderers can buy extras on top of responses: an analysis report, a data audit, census weighting, translation into Kyrgyz, or help writing the questionnaire.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">05 · Escrow and payouts</span>
+      <h2>Price a survey and see where every som goes.</h2>
+      <p class="lede">The orderer prepays into escrow. Rewards are released only for responses that pass quality checks; unused money goes back. All figures are planning estimates to be validated with the first 5–10 clients.</p>
+    </div>
+    <div class="calc">
+      <div class="panel" aria-label="Order settings">
+        <div class="ctrl"><label for="cN">Completes needed <output id="oN" for="cN">400</output></label><input id="cN" type="range" min="50" max="2000" step="50" value="400"></div>
+        <div class="ctrl"><label for="cL">Survey length <output id="oL" for="cL">10 min</output></label><input id="cL" type="range" min="3" max="25" step="1" value="10"></div>
+        <div class="ctrl"><span class="lab">Targeting</span>
+          <div class="seg" id="cT" role="group" aria-label="Targeting difficulty">
+            <button type="button" data-v="1" aria-pressed="true">General public</button>
+            <button type="button" data-v="1.25" aria-pressed="false">Age + region quotas</button>
+            <button type="button" data-v="1.6" aria-pressed="false">Niche (profession, bank users)</button>
+          </div>
+        </div>
+        <div class="ctrl"><span class="lab">How rewards are paid out</span>
+          <div class="seg" id="cM" role="group" aria-label="Payout mode">
+            <button type="button" data-v="fixed" aria-pressed="true">Fixed per valid answer</button>
+            <button type="button" data-v="best" aria-pressed="false">Bonus for best answers</button>
+            <button type="button" data-v="random" aria-pressed="false">Random prize draw</button>
+          </div>
+          <p class="hint" id="modeHint"></p>
+        </div>
+      </div>
+      <div class="panel" aria-live="polite">
+        <div class="total"><span class="k">Orderer prepays into escrow</span><span class="big" id="tTotal">0 som</span><span class="hint" id="tPer"></span></div>
+        <div class="stack" id="tStack" aria-hidden="true"></div>
+        <div class="legend" id="tLegend"></div>
+        <div class="dist">
+          <span class="k">What respondents receive</span>
+          <div class="dist-bars" id="tDist" aria-hidden="true"></div>
+          <p class="hint" id="tDistTxt"></p>
+          <p class="note-warn" id="tWarn" hidden>Prize draws may count as a lottery under Kyrgyz law. A lawyer must confirm this before the mode goes live.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="business">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">06 · Business model</span>
+      <h2>Paid per verified response, with services and data products on top.</h2>
+      <p class="lede">The core is a fixed price per accepted response. The respondent gets a smaller incentive, and the difference pays for quality control and margin. First customers are the ones who already pay for fieldwork.</p>
+    </div>
+    <div class="biz">
+      <div class="streams">
+        <div class="stream"><b>Per verified response</b><span class="st">FROM DAY 1</span><p>150–600 som per complete, by length and targeting difficulty.</p></div>
+        <div class="stream"><b>Managed research projects</b><span class="st">FROM DAY 1</span><p>Design, fieldwork and report for NGOs and corporates, about 100,000–500,000 som each.</p></div>
+        <div class="stream"><b>Add-ons: analysis, audit, weighting</b><span class="st">STAGE 1</span><p>Priced per order on top of responses.</p></div>
+        <div class="stream"><b>Self-serve subscription</b><span class="st">STAGE 1–2</span><p>Dashboard, AI survey builder and team seats for agencies and SMEs, 3,000–15,000 som a month.</p></div>
+        <div class="stream"><b>Syndicated reports</b><span class="st">STAGE 2</span><p>A monthly consumer and price index for Bishkek.</p></div>
+        <div class="stream"><b>Kyrgyz language data for AI</b><span class="st">STAGE 2–3</span><p>Consented voice and text data for companies building Kyrgyz speech and chat products. Kyrgyz is a low-resource language.</p></div>
+      </div>
+      <div class="unit">
+        <span class="k">Unit economics, one 10-minute response (estimate)</span>
+        <div class="wf" id="wf"></div>
+        <p class="hint">A 400-response order at 300 som is 120,000 som, about $1,370 at 87.5 som per dollar. Roughly 8–12 such orders a month cover a founder and one developer in Bishkek.</p>
+      </div>
+    </div>
+    <div class="seg-table">
+      <table>
+        <thead><tr><th>Priority</th><th>Customer</th><th>Typical need</th><th>Sales cycle</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pri p1">1</span></td><td>NGOs, UN agencies, donor projects</td><td>Baseline and endline surveys, 300–2,000 completes</td><td>2–8 weeks</td></tr>
+          <tr><td><span class="pri p1">1</span></td><td>Marketing and research agencies</td><td>Fast online samples inside their client projects</td><td>1–4 weeks</td></tr>
+          <tr><td><span class="pri p2">2</span></td><td>Banks, telecoms, retail, delivery apps</td><td>Customer feedback, ad tests, field audits</td><td>1–3 months</td></tr>
+          <tr><td><span class="pri p2">2</span></td><td>Universities and students</td><td>100–300 completes on a small budget</td><td>Days</td></tr>
+          <tr><td><span class="pri p3">3</span></td><td>SMEs, event organisers, government</td><td>Quick polls, citizen satisfaction</td><td>Minutes to months</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap" class="road">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">07 · Roadmap</span>
+      <h2>Each stage has to earn the next one.</h2>
+      <p class="lede">Jooop moves to the next stage only when the gate is met. Tap a stage.</p>
+    </div>
+    <div class="tl" role="tablist" id="tl" aria-label="Stages"></div>
+    <div class="stage-detail" id="stageDetail" role="tabpanel" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="risks">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">08 · What could go wrong</span>
+      <h2>The risks we already know about, and the plan for each.</h2>
+    </div>
+    <div class="risk-grid">
+      <details class="risk"><summary>Two-sided cold start</summary><p>Respondents leave if there are no paid surveys, and clients won't pay without a panel. Plan: sign paying clients first and recruit respondents per order through Telegram channels.</p></details>
+      <details class="risk"><summary>Fraud and multi-SIM farms</summary><p>Paid surveys attract cheaters. One verified phone per account, device checks, attention checks, answer timing and AI review of open answers, with bad responses replaced free for the client.</p></details>
+      <details class="risk"><summary>Small home market</summary><p>Kyrgyzstan alone supports a small, profitable company. Venture scale needs Kazakhstan and Uzbekistan, and Kyrgyz language data for AI.</p></details>
+      <details class="risk"><summary>Biased samples</summary><p>Paid respondents skew young, urban and lower income. Quotas plus weighting to census data, and recruiting outside Bishkek, are part of the product.</p></details>
+      <details class="risk"><summary>Personal data law</summary><p>The Digital Code (in force since 8 February 2026) requires documented, per-purpose consent. Whether citizens' data must stay in Kyrgyzstan is not yet confirmed and needs a legal opinion before launch.</p></details>
+      <details class="risk"><summary>Prize draws and payouts</summary><p>Random prize draws may count as a lottery. Automatic payouts need an agreement with MBank, O!Dengi or Optima; until then payouts are semi-manual.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="ask" class="how">
+  <div class="wrap ask">
+    <div class="sec-head" style="margin:0">
+      <span class="eyebrow">09 · Where we are</span>
+      <h2>Validating by hand, building on free tools.</h2>
+      <p class="lede">The Stage 1 MVP runs on free tiers: a Telegram bot for respondents, a web page to browse surveys, and a Supabase database with escrow, quotas and quality checks. The next step is 3–5 paid pilot orders.</p>
+    </div>
+    <div class="ask-card">
+      <span class="k" style="color:var(--gold)">What we're looking for</span>
+      <ul>
+        <li>Pilot clients: NGOs, agencies and researchers with a survey to field in the next 2 months</li>
+        <li>Pre-seed funding for respondent incentives, legal setup and a payout integration</li>
+        <li>Introductions to MBank, O!Dengi or Optima for payout APIs</li>
+      </ul>
+      <a class="btn btn-primary" href="app/index.html" style="justify-self:start">Browse the survey demo</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><span>Jooop · Bishkek, Kyrgyzstan</span><span>Figures marked as estimates are planning assumptions, not measured results.</span></div>
+</footer>
+
+<script>
+(function () {
+  const $ = (s, el = document) => el.querySelector(s);
+  const fmt = n => Math.round(n).toLocaleString("en-US").replace(/,/g, " ");
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  /* ---------- funnel ---------- */
+  const FUNNELS = {
+    today: {
+      rows: [
+        ["Channel subscribers", "who could see the post", 50000],
+        ["Actually saw the post", "10–30% of subscribers (estimate)", 10000],
+        ["Opened the form", "estimate", 800],
+        ["Submitted answers", "measured", 100, "final"],
+        ["Known to fit the target", "age, region, gender unverified", 0, "final"]
+      ],
+      max: 50000,
+      note: "<b>About 1% of viewers answered.</b><span>That's normal for an unpaid ask from a stranger. The lesson isn't that people won't answer, but that they won't answer for free, without a reason, and nobody can check who they are.</span>"
+    },
+    jooop: {
+      rows: [
+        ["Panel members matching filters", "verified phone + profile", 3200],
+        ["Invited in Telegram", "only people who fit the quotas", 1200],
+        ["Started the survey", "paid on completion", 520],
+        ["Passed quality checks", "fraud-scored", 430],
+        ["Delivered to the orderer", "guaranteed, rejects replaced", 400, "good"]
+      ],
+      max: 3200,
+      note: "<b>The orderer pays for 400 and gets 400 they can trust.</b><span>Invitation and completion numbers here are illustrative targets for a 400-response order, not measured results.</span>"
+    }
+  };
+  function drawFunnel(key) {
+    const f = FUNNELS[key], box = $("#funnel");
+    box.innerHTML = "";
+    f.rows.forEach(([label, sub, v, cls]) => {
+      const pct = Math.max(v / f.max * 100, v === 0 ? 0 : 0.8);
+      const row = document.createElement("div");
+      row.className = "f-row";
+      const small = pct < 18;
+      row.innerHTML = `<div class="f-label">${label}<small>${sub}</small></div>
+        <div class="f-track"><div class="f-bar ${cls || ""} ${small ? "small" : ""}" style="width:0;--w:${pct}%"><span>${v === 0 ? "unknown" : fmt(v)}</span></div></div>`;
+      box.appendChild(row);
+      requestAnimationFrame(() => requestAnimationFrame(() => { row.querySelector(".f-bar").style.width = pct + "%"; }));
+    });
+    $("#funnelNote").innerHTML = f.note;
+    $("#fTodayBtn").setAttribute("aria-pressed", key === "today");
+    $("#fJooopBtn").setAttribute("aria-pressed", key === "jooop");
+  }
+  $("#fTodayBtn").onclick = () => drawFunnel("today");
+  $("#fJooopBtn").onclick = () => drawFunnel("jooop");
+  drawFunnel("today");
+
+  /* ---------- how it works ---------- */
+  const STEPS = {
+    orderer: [
+      { t: "Describe who you need", b: ["Write the survey in Jooop's builder (or import from Google Forms later).", "Pick filters: age, gender, region, language, profession, and operator or bank users who opted in.", "Set quotas, e.g. 50% women, 30% outside Bishkek."],
+        phone: `<div class="bar"><span>jooop · new order</span><span>1/5</span></div>
+          <div class="k">Who should answer?</div>
+          <div class="chip-row"><span class="chip on">18–45</span><span class="chip on">Women 50%</span><span class="chip">Men 50%</span><span class="chip on">Chüy</span><span class="chip on">Bishkek</span><span class="chip">Osh</span><span class="chip on">Russian</span><span class="chip on">Kyrgyz</span><span class="chip">MBank users</span></div>
+          <div class="bubble sys">≈ 3,200 panel members match. 400 completes: about 4 days.</div>` },
+      { t: "AI checks the questions", b: ["An AI reviewer flags questions that ask for names, phone numbers, ID numbers or sensitive topics.", "Flagged surveys go to a person before going live.", "This protects respondents and keeps the panel trusting Jooop."],
+        phone: `<div class="bar"><span>moderation</span><span>2/5</span></div>
+          <div class="bubble">Q7: “What is your full name and address?”</div>
+          <div class="bubble sys">⚑ Asks for personal identifiers. Jooop never shares these. Please remove or rephrase.</div>
+          <div class="bubble">Q12: “How satisfied are you with bus routes?”</div>
+          <div class="bubble sys">✓ OK</div>` },
+      { t: "Prepay into escrow", b: ["See the fixed price and delivery estimate first.", "Pay by bank transfer or invoice. Money sits in escrow until responses are accepted.", "Choose how rewards go out: fixed per valid answer (default), bonus for the best answers, or a prize draw."],
+        phone: `<div class="bar"><span>checkout</span><span>3/5</span></div>
+          <table class="mini-table"><tr><td>400 completes × 300</td><td>120 000</td></tr><tr><td>&nbsp;&nbsp;of which rewards</td><td>28 000</td></tr><tr><td>Replacement buffer</td><td>4 200</td></tr><tr><td>Weighting add-on</td><td>8 000</td></tr><tr><td><b>Total</b></td><td><b>132 200 som</b></td></tr></table>
+          <div class="bubble sys">Unused buffer is refunded when the survey closes.</div>` },
+      { t: "Watch quotas fill", b: ["A live page shows completes per quota.", "Each response gets a quality score. Rejected ones are replaced at no cost.", "Pause or close the survey any time."],
+        phone: `<div class="bar"><span>live results</span><span>4/5</span></div>
+          <table class="mini-table"><tr><td>Women 18–45</td><td>187/200</td></tr><tr><td>Men 18–45</td><td>164/200</td></tr><tr><td>Outside Bishkek</td><td>108/120</td></tr><tr><td>Rejected, replaced</td><td>38</td></tr></table>` },
+      { t: "Get the data", b: ["Download answers as CSV or Excel, with age band, region and quality score per response.", "Never names, phone numbers or Telegram accounts.", "Optional: order an analysis report or audit."],
+        phone: `<div class="bar"><span>export</span><span>5/5</span></div>
+          <table class="mini-table"><tr><td>R-7F3A · 25–34 · Osh</td><td>0.91</td></tr><tr><td>R-19C2 · 35–44 · Chüy</td><td>0.88</td></tr><tr><td>R-A04E · 18–24 · Bishkek</td><td>0.95</td></tr></table>
+          <div class="bubble sys">400 responses · weighted to census · CSV ready</div>` }
+    ],
+    resp: [
+      { t: "Join in Telegram", b: ["Open the Jooop bot and tap “Share my phone number”.", "Telegram confirms it's your own number, so no SMS fee in the MVP.", "That number is your account and where your money goes."],
+        phone: `<div class="bar"><span>@jooop_bot</span><span>1/5</span></div>
+          <div class="bubble">Salam! Jooop pays you for your opinion. Share your phone number to start. Your money will be sent to this number.</div>
+          <div class="bubble me">📱 Share my phone number</div>
+          <div class="bubble sys">✓ +996 555 ●●● ●12 verified</div>` },
+      { t: "Fill your profile once", b: ["Birth year, gender, region, language, profession, operator, bank.", "Choose separately whether operator and bank can be used for targeting.", "Change or delete it any time."],
+        phone: `<div class="bar"><span>profile</span><span>2/5</span></div>
+          <div class="bubble">Which region do you live in?</div>
+          <div class="chip-row"><span class="chip">Bishkek</span><span class="chip">Chüy</span><span class="chip on">Osh</span><span class="chip">Jalal-Abad</span><span class="chip">Issyk-Kul</span><span class="chip">Naryn</span><span class="chip">Talas</span><span class="chip">Batken</span></div>
+          <div class="bubble">Can we use your bank and operator to match surveys? Orderers never see them.</div>
+          <div class="chip-row"><span class="chip on">Yes</span><span class="chip">No</span></div>` },
+      { t: "Get matched surveys", b: ["Only surveys you qualify for, with reward and time shown up front.", "Open them in the Telegram Mini App or on the website.", "No paying 50 surveys before you earn: you're paid from the first one."],
+        phone: `<div class="bar"><span>surveys for you</span><span>3/5</span></div>
+          <div class="bubble"><b>Public transport in Osh</b><br>8 min · <b>60 som</b> · 112 spots left</div>
+          <div class="bubble"><b>Mobile banking habits</b><br>12 min · <b>90 som</b> · 40 spots left</div>
+          <div class="bubble me">Start survey →</div>` },
+      { t: "Answer honestly", b: ["Attention checks and timing catch people who click through.", "Good answers raise your Trust Score, which unlocks better-paid surveys.", "Some surveys pay a bonus for the most thoughtful answers."],
+        phone: `<div class="bar"><span>survey</span><span>4/5</span></div>
+          <div class="bubble">How often do you take the marshrutka?</div>
+          <div class="chip-row"><span class="chip">Daily</span><span class="chip on">Few times a week</span><span class="chip">Rarely</span></div>
+          <div class="bubble sys">Trust Score 82 · Tier: Silver</div>` },
+      { t: "Get paid to your phone", b: ["Accepted answers add to your Jooop balance.", "Withdraw to the wallet linked to your number: MBank, O!Dengi, Optima.", "MVP payouts are batched and sent manually; automatic payouts come with a bank agreement."],
+        phone: `<div class="bar"><span>balance</span><span>5/5</span></div>
+          <div class="bubble sys">✓ “Public transport in Osh” accepted. +60 som</div>
+          <table class="mini-table"><tr><td>Balance</td><td>340 som</td></tr><tr><td>Pending review</td><td>90 som</td></tr></table>
+          <div class="bubble me">Withdraw to MBank +996 555 ●●● ●12</div>` }
+    ]
+  };
+  let role = "orderer", step = 0;
+  function drawSteps() {
+    const list = $("#stepList"); list.innerHTML = "";
+    STEPS[role].forEach((s, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "step-btn"; b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", i === step);
+      b.innerHTML = `<span class="n">${i + 1}</span><span>${s.t}</span>`;
+      b.onclick = () => { step = i; drawSteps(); };
+      list.appendChild(b);
+    });
+    const s = STEPS[role][step];
+    $("#stepPanel").innerHTML = `<div class="txt"><span class="k">Step ${step + 1} of ${STEPS[role].length}</span><h3>${s.t}</h3><ul>${s.b.map(x => `<li>${x}</li>`).join("")}</ul>
+      <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" style="background:var(--surface);border-color:var(--line);color:var(--ink)" id="prevStep" ${step === 0 ? "disabled" : ""}>Back</button><button type="button" class="btn btn-primary" id="nextStep">${step === STEPS[role].length - 1 ? "Start over" : "Next step"}</button></div></div>
+      <div class="phone" aria-label="Example screen">${s.phone}</div>`;
+    $("#prevStep").onclick = () => { if (step > 0) { step--; drawSteps(); } };
+    $("#nextStep").onclick = () => { step = (step + 1) % STEPS[role].length; drawSteps(); };
+    $("#roleOrderer").setAttribute("aria-pressed", role === "orderer"); $("#roleOrderer").setAttribute("aria-selected", role === "orderer");
+    $("#roleResp").setAttribute("aria-pressed", role === "resp"); $("#roleResp").setAttribute("aria-selected", role === "resp");
+  }
+  $("#roleOrderer").onclick = () => { role = "orderer"; step = 0; drawSteps(); };
+  $("#roleResp").onclick = () => { role = "resp"; step = 0; drawSteps(); };
+  drawSteps();
+
+  /* ---------- calculator ---------- */
+  const st = { n: 400, len: 10, diff: 1, mode: "fixed" };
+  const MODE_HINT = {
+    fixed: "Default. Every response that passes quality checks gets the same reward. Simple and fair, and easiest to explain to respondents.",
+    best: "Everyone valid gets 70% of the reward. The other 30% of the pool goes as a bonus to the top 10% of answers, picked by the orderer or by quality score.",
+    random: "Everyone valid gets 50% of the reward. The other 50% is split into prizes for 1 in 20 respondents, drawn at random."
+  };
+  function segInit(id, key, parse) {
+    const g = document.getElementById(id);
+    g.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      st[key] = parse(b.dataset.v); calc();
+    });
+  }
+  segInit("cT", "diff", parseFloat);
+  segInit("cM", "mode", v => v);
+  $("#cN").addEventListener("input", e => { st.n = +e.target.value; calc(); });
+  $("#cL").addEventListener("input", e => { st.len = +e.target.value; calc(); });
+
+  function calc() {
+    $("#oN").textContent = fmt(st.n);
+    $("#oL").textContent = st.len + " min";
+    const price = Math.round((140 + 16 * st.len) * st.diff / 10) * 10;           // som per complete
+    const reward = Math.round(7 * st.len * st.diff / 5) * 5;                     // som to respondent
+    const pool = reward * st.n;
+    const buffer = Math.round(pool * 0.15);                                      // replacement buffer, refundable
+    const ops = Math.round(st.n * (2 + 8));                                       // payout fees + infra/LLM checks
+    const gross = price * st.n;
+    const margin = gross - pool - ops;
+    const total = gross + buffer;
+    $("#tTotal").textContent = fmt(total) + " som";
+    $("#tPer").textContent = `${fmt(price)} som per verified response × ${fmt(st.n)}, plus a ${fmt(buffer)} som refundable replacement buffer. About $${fmt(total / 87.5)}.`;
+    const parts = [
+      ["Respondent rewards (escrow)", pool, css("--sky")],
+      ["Replacement buffer, refunded if unused", buffer, css("--gold")],
+      ["Payout fees, AI checks, servers", ops, css("--muted")],
+      ["Jooop margin", margin, css("--accent")]
+    ];
+    $("#tStack").innerHTML = parts.map(p => `<div style="flex-grow:${Math.max(p[1], 0)};background:${p[2]}"></div>`).join("");
+    $("#tLegend").innerHTML = parts.map(p => `<div class="li"><span class="sw" style="background:${p[2]}"></span><span>${p[0]}</span><span class="v">${fmt(p[1])}</span></div>`).join("");
+
+    // distribution of rewards across respondents
+    const n = 40; let bars = [], txt = "";
+    if (st.mode === "fixed") {
+      bars = Array(n).fill(reward).map(v => [v, false]);
+      txt = `Every valid respondent gets ${fmt(reward)} som.`;
+    } else if (st.mode === "best") {
+      const base = reward * 0.7, top = Math.max(1, Math.round(st.n * 0.1));
+      const bonus = pool * 0.3 / top;
+      bars = Array.from({ length: n }, (_, i) => i < 4 ? [base + bonus, true] : [base, false]);
+      txt = `${fmt(st.n - top)} respondents get ${fmt(base)} som. The best ${fmt(top)} get ${fmt(base + bonus)} som.`;
+    } else {
+      const base = reward * 0.5, winners = Math.max(1, Math.round(st.n / 20));
+      const prize = pool * 0.5 / winners;
+      bars = Array.from({ length: n }, (_, i) => i === 7 || i === 27 ? [base + prize, true] : [base, false]);
+      txt = `Everyone valid gets ${fmt(base)} som. ${fmt(winners)} random winners get ${fmt(base + prize)} som.`;
+    }
+    const mx = Math.max(...bars.map(b => b[0]));
+    $("#tDist").innerHTML = bars.map(([v, t]) => `<div class="${t ? "top" : ""}" style="height:${v / mx * 100}%"></div>`).join("");
+    $("#tDistTxt").textContent = txt + ` Total pool: ${fmt(pool)} som.`;
+    $("#modeHint").textContent = MODE_HINT[st.mode];
+    $("#tWarn").hidden = st.mode !== "random";
+  }
+  calc();
+
+  /* ---------- unit economics waterfall ---------- */
+  const WF = [["Client price", 300, "--ink", 0], ["Respondent reward", -70, "--sky"], ["Rejected and replaced", -10, "--gold"], ["Payout fees", -2, "--muted"], ["Servers, AI checks, support", -8, "--muted"], ["Gross margin (~70%)", 210, "--accent", 0]];
+  (function () {
+    let run = 300; const box = $("#wf");
+    WF.forEach(([l, v, c, start]) => {
+      let from, to;
+      if (start === 0) { from = 0; to = Math.abs(v); } else { to = run; from = run + v; run = from; }
+      const row = document.createElement("div"); row.className = "wf-row";
+      row.innerHTML = `<span>${l}</span><div class="wf-track"><div class="wf-bar" style="left:${from / 300 * 100}%;width:${(to - from) / 300 * 100}%;background:var(${c})"></div></div><span class="v">${v > 0 ? "" : "−"}${Math.abs(v)}</span>`;
+      box.appendChild(row);
+    });
+  })();
+
+  /* ---------- roadmap ---------- */
+  const STAGES = [
+    { nm: "Pre-app", when: "now · 4–8 weeks", now: true, cost: "20–50k som incentives",
+      goal: "Prove clients pay and respondents come back, by running the business by hand.",
+      items: ["Pitch 20–30 NGOs, agencies and professors; first project at cost", "Telegram channel and bot for sign-ups; surveys in Google Forms", "Pay 30–100 som per response manually via MBank", "Register a company, write the privacy notice and consent text"],
+      gate: ["3+ paying clients and 1 repeat order", "1,000+ sign-ups", "30%+ of respondents complete a second survey", "Fraud under 10% after checks"] },
+    { nm: "Stage 1 · Free MVP", when: "2–4 months", cost: "$0–30 / month",
+      goal: "Replace the manual work so one person can run 10+ projects a month.",
+      items: ["Supabase (free tier): database, auth, edge functions", "Telegram bot + Mini App for respondents, phone verified via Telegram", "Web page to browse surveys; own survey engine with quotas", "Escrow ledger, Trust Score v1, AI moderation, CSV export", "Payouts still exported and sent in batches"],
+      gate: ["10,000+ registered respondents", "10+ paying clients a month", "~300,000+ som monthly revenue", "A client that needs data stored in Kyrgyzstan"] },
+    { nm: "Stage 2 · Own stack", when: "6–12 months", cost: "$150–600 / month",
+      goal: "Own the infrastructure, keep Kyrgyz personal data in Kyrgyzstan, automate payouts.",
+      items: ["Servers in a Bishkek data centre, PostgreSQL with replica and backups", "Payout API with MBank, O!Dengi or Optima", "Fraud model trained on Stage 1 data", "Self-serve checkout, AI survey builder, census weighting", "Team of 2–4"],
+      gate: ["50,000+ active respondents", "Positive monthly unit economics", "2+ enterprise contracts", "Funding for Kazakhstan and Uzbekistan"] },
+    { nm: "Stage 3 · Central Asia", when: "2–5 years", cost: "scaled",
+      goal: "Central Asia's verified people-data network.",
+      items: ["1.5–3M profiled respondents across KG, KZ, UZ, TJ", "Data stored in each country", "Native apps plus SMS and voice for rural reach", "Public API, agency white-label, Kyrgyz language data line"],
+      gate: ["ISO 27001 and ESOMAR membership for international clients"] }
+  ];
+  let stage = 0;
+  function drawRoad() {
+    const tl = $("#tl"); tl.innerHTML = "";
+    STAGES.forEach((s, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === stage);
+      b.innerHTML = `<span class="dot">${i === 0 ? "0" : i}</span><span class="nm">${s.nm}</span><span class="when">${s.when}</span>${s.now ? '<span class="now">WE ARE HERE</span>' : ""}`;
+      b.onclick = () => { stage = i; drawRoad(); };
+      tl.appendChild(b);
+    });
+    const s = STAGES[stage];
+    $("#stageDetail").innerHTML = `<div class="sd-box"><span class="k">Goal</span><h3>${s.goal}</h3><ul>${s.items.map(x => `<li>${x}</li>`).join("")}</ul><span class="cost">${s.cost}</span></div>
+      <div class="sd-box gate"><span class="k">Gate to move on</span><ul>${s.gate.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+  }
+  drawRoad();
+
+  /* ---------- nav highlight ---------- */
+  const links = [...document.querySelectorAll("#navLinks a")];
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+    }), { rootMargin: "-45% 0px -50% 0px" });
+    links.forEach(a => { const t = document.querySelector(a.getAttribute("href")); if (t) io.observe(t); });
+  }
+})();
+</script>
+</body>
+</html>
