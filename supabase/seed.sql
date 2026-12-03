@@ -1,6 +1,6 @@
 -- Demo data for local development and the survey browsing page.
 -- Runs as postgres (supabase db reset). Acts as the service role so workflow functions accept it.
-select set_config('request.jwt.claims', '{"role":"service_role"}', false);
+select set_config('request.jwt.claims', '{"role":"service_role"}', false), set_config('request.jwt.claim.role', 'service_role', false);
 
 insert into orderers (id, org_name, kind, contact_name, verified) values
   ('00000000-0000-4000-8000-000000000001', 'Demo NGO (seed)', 'ngo', 'Seed', true),

@@ -2,7 +2,7 @@ import { config } from "./config.ts";
 
 /** Calls a Telegram Bot API method. https://core.telegram.org/bots/api */
 export async function tg(method: string, body: Record<string, unknown>): Promise<any> {
-  const res = await fetch(`https://api.telegram.org/bot${config.botToken}/${method}`, {
+  const res = await fetch(`${config.telegramApiBase}/bot${config.botToken}/${method}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),

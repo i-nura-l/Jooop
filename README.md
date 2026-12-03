@@ -13,13 +13,18 @@ Telegram Bot API.
 | Path | What it is |
 |---|---|
 | `site/index.html` | Demo site with a main menu: **About** (investor pitch), **Respondent demo** (bot sign-up, Mini App home, surveys, survey taking, wallet, profile and consents) and **Orderer demo** (dashboard, new survey with targeting, live price and AI check, results, billing and escrow, add-ons, organisation). KG / RU / EN switch. Code in `site/js/`, styles in `site/css/` |
-| `site/app/` | Survey browsing page and Telegram Mini App. Demo mode without config; live with Supabase |
+| `site/app/` | Survey browsing page and Telegram Mini App (surveys, answering, wallet, withdrawal, history). Demo mode without config |
+| `site/cabinet/` | **Orderer cabinet**: sign-up/sign-in, survey builder with targeting, live audience size, price and content check, escrow funding, launch/pause/close, results with charts, review, ratings, CSV, add-ons, billing |
+| `site/admin/` | **Admin console**: moderation queue, confirm bank transfers, payout batches, surveys, orderer verification |
 | `supabase/migrations/` | Database schema: respondents keyed by verified phone, profiles, consent log, surveys with targeting and quotas, responses with quality checks, AI moderation records, double-entry escrow ledger, payouts, paid add-ons |
 | `supabase/seed.sql` | Three demo surveys (fixed pay, best-answers bonus, prize draw), funded and live |
-| `supabase/functions/telegram-bot/` | Bot: phone verification via Telegram contact, consent, profile onboarding (KY/RU/EN), matched surveys, balance, withdrawals, data deletion |
+| `supabase/functions/telegram-bot/` | Bot: phone verification via Telegram contact, consent, profile onboarding (KY/RU/EN), surveys answered right in the chat, balance, withdrawals, data deletion, notifications |
+| `supabase/functions/orderer-api/` | Cabinet steps that need the server: content check, submit, launch + invite matched respondents, review + notify |
+| `supabase/functions/admin-api/` | Admin console API (secret-protected) |
 | `supabase/functions/miniapp-api/` | API for the Mini App, authenticated with Telegram `initData` |
 | `supabase/functions/moderate-survey/` | Survey content check (keyword rules now, LLM hook stubbed) |
-| `scripts/test-db.sh` | Runs schema + seed + workflow tests on a local PostgreSQL |
+| `scripts/test-db.sh` | Runs schema + seed + workflow and cabinet tests on a local PostgreSQL |
+| `scripts/deploy.sh`, `scripts/setup-telegram.sh` | One-shot deploy to Supabase Free and Telegram bot setup |
 | `docs/` | [Setup guide](docs/setup.md), [survey JSON format](docs/survey-format.md), [open questions](docs/open-questions.md) |
 
 ## Quick look

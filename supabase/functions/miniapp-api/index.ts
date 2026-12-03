@@ -6,9 +6,15 @@
 // POST { action: "me" }                                   -> profile status, wallet, matched surveys
 // POST { action: "open",   survey_id }                    -> survey questions + response_id (starts the timer)
 // POST { action: "submit", response_id, answers }         -> "accepted" | "submitted"
+// POST { action: "wallet" }                               -> balance, payout phone (masked), history
+// POST { action: "withdraw", provider? }                  -> withdraws the whole balance to the phone's wallet
 
 import { db, profileOf, respondentByTelegram } from "../_shared/db.ts";
 import { verifyInitData } from "../_shared/telegram.ts";
+import { config } from "../_shared/config.ts";
+
+const maskPhone = (p: string) => p.replace(/^(\+\d{6})\d+(\d{2})$/, "$1•••$2");
+const PROVIDERS = ["mbank", "odengi", "optima", "bakai", "other"];
 
 const cors = {
   "access-control-allow-origin": "*", // tighten to the real domain once chosen
@@ -73,6 +79,22 @@ Deno.serve(async (req) => {
         const { data, error } = await db().rpc("submit_response", { p_response: own.id, p_answers: body.answers ?? {} });
         if (error) return json({ error: "rejected", detail: error.message }, 400);
         return json({ status: data });
+      }
+      case "wallet": {
+        const [{ data: wallet, error: e1 }, { data: history, error: e2 }] = await Promise.all([
+          db().rpc("respondent_wallet_summary", { p_respondent: r.id }),
+          db().rpc("respondent_history", { p_respondent: r.id }),
+        ]);
+        if (e1 || e2) throw e1 ?? e2;
+        return json({ wallet: wallet?.[0] ?? null, history, phone: maskPhone(r.phone_e164), min_payout: config.minPayoutSom });
+      }
+      case "withdraw": {
+        const provider = PROVIDERS.includes(body.provider) ? body.provider : "mbank";
+        const { data: w } = await db().rpc("respondent_wallet_summary", { p_respondent: r.id });
+        const amount = Number(w?.[0]?.balance ?? 0);
+        const { data, error } = await db().rpc("request_payout", { p_respondent: r.id, p_amount: amount, p_provider: provider });
+        if (error) return json({ error: "payout_refused", detail: error.message }, 400);
+        return json({ payout_id: data, amount });
       }
       default:
         return json({ error: "unknown action" }, 400);

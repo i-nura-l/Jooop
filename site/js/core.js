@@ -10,6 +10,8 @@
     "nav.about": { en: "About", ru: "О проекте", ky: "Долбоор жөнүндө" },
     "nav.respondent": { en: "Respondent demo", ru: "Демо: респондент", ky: "Демо: респондент" },
     "nav.orderer": { en: "Orderer demo", ru: "Демо: заказчик", ky: "Демо: заказчик" },
+    "nav.surveys": { en: "Surveys", ru: "Опросы", ky: "Сурамжылоолор" },
+    "nav.cabinet": { en: "Orderer sign-in", ru: "Вход для заказчиков", ky: "Заказчиктер үчүн кирүү" },
     "footer.note": { en: "Figures marked as estimates are planning assumptions, not measured results. Demo data is fictional.", ru: "Цифры с пометкой «оценка» — плановые допущения, а не измерения. Данные в демо вымышлены.", ky: "«Болжол» деп белгиленген сандар — пландык божомолдор, өлчөнгөн натыйжалар эмес. Демодогу маалыматтар ойдон чыгарылган." },
     som: { en: "som", ru: "сом", ky: "сом" },
     min: { en: "min", ru: "мин", ky: "мүн" },

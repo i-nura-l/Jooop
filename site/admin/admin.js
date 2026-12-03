@@ -1,0 +1,143 @@
+/* Jooop admin console. Talks only to the admin-api edge function with the ADMIN_SECRET you type in.
+   The secret stays in this browser tab (sessionStorage) and is never written into the page. */
+(function () {
+  const CFG = Object.assign({ supabaseUrl: "" }, window.JOOOP_CONFIG || {});
+  const URL_ = CFG.supabaseUrl.replace(/\/$/, "") + "/functions/v1/admin-api";
+  const view = document.getElementById("view");
+  let secret = sessionStorage.getItem("jooop.admin") || "";
+  let data = null, tab = "moderation";
+
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (n) => Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const when = (d) => (d ? new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—");
+  const tx = (v) => (v && typeof v === "object" ? v.ru || v.en || v.ky || Object.values(v)[0] : v || "");
+  let tt;
+  const toast = (m) => { const el = document.getElementById("toast"); el.textContent = m; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => (el.hidden = true), 3500); };
+
+  async function api(action, body) {
+    const r = await fetch(URL_, { method: "POST", headers: { "content-type": "application/json", "x-admin-secret": secret }, body: JSON.stringify(Object.assign({ action }, body || {})) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || "HTTP " + r.status); e.status = r.status; throw e; }
+    return j;
+  }
+  async function act(btn, action, body) {
+    btn.disabled = true;
+    try { const r = await api(action, body); toast(action === "notify" ? `Sent ${r.sent} invitations` : "Done"); await load(); }
+    catch (e) { toast(e.message); btn.disabled = false; }
+  }
+
+  function renderLogin(msg) {
+    document.getElementById("lock").hidden = true;
+    view.innerHTML = `<form class="auth card" id="login"><h1>Admin</h1>
+      ${CFG.supabaseUrl ? "" : `<div class="callout bad">Set supabaseUrl in app/config.js first.</div>`}
+      <label class="f">Admin secret<input type="password" name="s" autocomplete="current-password" required></label>
+      ${msg ? `<p class="err">${esc(msg)}</p>` : ""}<button class="btn btn-primary">Open</button></form>`;
+    view.querySelector("#login").addEventListener("submit", (e) => {
+      e.preventDefault(); secret = new FormData(e.target).get("s"); sessionStorage.setItem("jooop.admin", secret); load();
+    });
+  }
+
+  async function load() {
+    try { data = await api("overview"); }
+    catch (e) { if (e.status === 403) { sessionStorage.removeItem("jooop.admin"); return renderLogin("Wrong secret"); } return renderLogin(e.message); }
+    document.getElementById("lock").hidden = false;
+    render();
+  }
+
+  function render() {
+    const s = data.stats;
+    const tabs = [["moderation", "Moderation", data.moderation.length], ["deposits", "Deposits", data.deposits.length], ["payouts", "Payouts", data.payouts.length], ["surveys", "Surveys", data.surveys.length], ["orderers", "Orderers", data.orderers.length]];
+    view.innerHTML = `
+      <div class="kpis">
+        <div class="kpi"><span class="k">Respondents</span><span class="v">${fmt(s.respondents)}</span><span class="muted">${fmt(s.profiles_complete)} with full profile</span></div>
+        <div class="kpi"><span class="k">Live surveys</span><span class="v">${fmt(s.surveys_live)}</span></div>
+        <div class="kpi"><span class="k">Accepted answers</span><span class="v">${fmt(s.responses_accepted)}</span></div>
+        <div class="kpi"><span class="k">Escrow held</span><span class="v">${fmt(s.escrow_total)}</span></div>
+        <div class="kpi"><span class="k">Owed to wallets</span><span class="v">${fmt(s.wallets_total)}</span></div>
+        <div class="kpi"><span class="k">Payouts to send</span><span class="v">${fmt(s.pending_payouts_som)}</span></div>
+        <div class="kpi"><span class="k">Revenue</span><span class="v">${fmt(s.revenue_total)}</span></div>
+      </div>
+      <div class="tabs-row" role="tablist">${tabs.map(([k, l, n]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}<span class="count">${n}</span></button>`).join("")}
+        <button class="btn btn-ghost btn-sm" id="reload" style="margin-left:auto">Refresh</button></div>
+      <div id="pane" style="display:grid;gap:12px"></div>`;
+    view.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; render(); }));
+    view.querySelector("#reload").addEventListener("click", load);
+    ({ moderation: paneModeration, deposits: paneDeposits, payouts: panePayouts, surveys: paneSurveys, orderers: paneOrderers })[tab](view.querySelector("#pane"));
+  }
+
+  function paneModeration(el) {
+    if (!data.moderation.length) { el.innerHTML = `<p class="muted">Nothing waiting.</p>`; return; }
+    el.innerHTML = data.moderation.map((s) => {
+      const flags = (s.moderation_reviews || []).flatMap((r) => r.flags || []);
+      return `<section class="card" data-id="${s.id}"><div class="spread"><h2>${esc(s.title)}</h2><span class="muted">${esc(s.orderers && s.orderers.org_name)} · ${when(s.created_at)}</span></div>
+        <p class="muted">${esc(s.description || "")}</p>
+        ${flags.length ? `<div class="callout bad">${flags.map((f) => `<span>• <b>${esc(f.question_id)}</b> ${esc(f.kind)}: ${esc(f.note)}</span>`).join("")}</div>` : `<div class="callout ok">Automatic check found nothing.</div>`}
+        <pre class="q">${esc(s.questions.map((q, i) => `${i + 1}. [${q.type}] ${tx(q.text)}${(q.options || []).map((o) => `\n   - ${tx(o.text)}`).join("")}`).join("\n"))}</pre>
+        <p class="muted">Targeting: <span class="mono">${esc(JSON.stringify(s.targeting))}</span> · ${s.target_completes} answers</p>
+        <label class="f">Note to the orderer (shown if you request changes)<input type="text" class="notes" maxlength="400"></label>
+        <div class="row"><button class="btn btn-ok" data-v="approved">Approve</button><button class="btn btn-ghost" data-v="rejected">Request changes</button></div></section>`;
+    }).join("");
+    el.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => {
+      const card = b.closest("[data-id]");
+      act(b, "moderate", { survey_id: card.dataset.id, verdict: b.dataset.v, notes: card.querySelector(".notes").value || null });
+    }));
+  }
+
+  function paneDeposits(el) {
+    if (!data.deposits.length) { el.innerHTML = `<p class="muted">No transfers waiting. When an orderer says they paid, it shows up here. Check the bank statement before confirming.</p>`; return; }
+    el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>When</th><th>Orderer</th><th>Survey</th><th>Amount</th><th>Reference</th><th>Bank ref</th><th></th></tr></thead><tbody>
+      ${data.deposits.map((d) => `<tr data-id="${d.id}"><td class="mono">${when(d.created_at)}</td><td>${esc(d.orderers && d.orderers.org_name)}<br><span class="muted">${esc(d.orderers && d.orderers.contact_email)}</span></td>
+        <td>${esc(d.surveys && d.surveys.title)}</td><td class="mono">${fmt(d.amount_som)}</td><td class="mono">${esc(d.external_ref)}</td>
+        <td><input type="text" class="ref" placeholder="bank txn id" style="min-width:120px"></td>
+        <td><div class="row"><button class="btn btn-ok btn-sm" data-a="confirm_deposit">Money arrived</button><button class="btn btn-ghost btn-sm" data-a="cancel_deposit">Cancel</button></div></td></tr>`).join("")}
+      </tbody></table></div>`;
+    el.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => {
+      const tr = b.closest("tr"); act(b, b.dataset.a, { deposit_id: tr.dataset.id, ref: tr.querySelector(".ref").value || null });
+    }));
+  }
+
+  function panePayouts(el) {
+    if (!data.payouts.length) { el.innerHTML = `<p class="muted">No withdrawals waiting.</p>`; return; }
+    const total = data.payouts.reduce((a, p) => a + Number(p.amount_som), 0);
+    el.innerHTML = `<div class="callout info"><b>How to pay:</b><span>1. Export the list. 2. Send each amount from the business MBank account to the phone number. 3. Mark each one paid (or failed: the money goes back to the respondent's balance). Respondents get a Telegram message either way.</span></div>
+      <div class="row"><span class="mono">${data.payouts.length} payouts · ${fmt(total)} som</span><button class="btn btn-ghost btn-sm" id="csv">Export CSV</button><button class="btn btn-ghost btn-sm" id="proc">Mark all as processing</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Requested</th><th>Phone</th><th>Wallet</th><th>Amount</th><th>Status</th><th>Ref / reason</th><th></th></tr></thead><tbody>
+      ${data.payouts.map((p) => `<tr data-id="${p.id}"><td class="mono">${when(p.created_at)}</td><td class="mono">${esc(p.destination_phone)}</td><td>${esc(p.provider)}</td><td class="mono">${fmt(p.amount_som)}</td>
+        <td><span class="pill ${p.status === "processing" ? "info" : "warn"}">${esc(p.status)}</span></td><td><input type="text" class="ref" placeholder="txn id or failure reason"></td>
+        <td><div class="row"><button class="btn btn-ok btn-sm" data-paid="1">Paid</button><button class="btn btn-ghost btn-sm" data-paid="0">Failed</button></div></td></tr>`).join("")}
+      </tbody></table></div>`;
+    el.querySelector("#csv").addEventListener("click", () => {
+      const rows = [["payout_id", "phone", "wallet", "amount_som", "requested_at"], ...data.payouts.map((p) => [p.id, p.destination_phone, p.provider, p.amount_som, p.created_at])];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" }));
+      a.download = "jooop-payouts-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+    });
+    el.querySelector("#proc").addEventListener("click", (e) => act(e.target, "processing", { payout_ids: data.payouts.filter((p) => p.status === "requested").map((p) => p.id) }));
+    el.querySelectorAll("[data-paid]").forEach((b) => b.addEventListener("click", () => {
+      const tr = b.closest("tr"), v = tr.querySelector(".ref").value || null, paid = b.dataset.paid === "1";
+      if (!paid && !v) { toast("Type the failure reason first"); return; }
+      act(b, "mark_payout", { payout_id: tr.dataset.id, paid, ref: paid ? v : null, reason: paid ? null : v });
+    }));
+  }
+
+  function paneSurveys(el) {
+    el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Survey</th><th>Orderer</th><th>Status</th><th>Accepted</th><th>To review</th><th>Escrow</th><th>Short</th><th></th></tr></thead><tbody>
+      ${data.surveys.map((s) => { const st = s.stats || {}; return `<tr data-id="${s.id}"><td><b>${esc(s.title)}</b><br><span class="muted">${s.payout_mode} · ${fmt(s.price_per_complete_som)}/${fmt(s.reward_per_complete_som)}</span></td>
+        <td>${esc(s.orderers && s.orderers.org_name)}</td><td><span class="pill">${esc(s.status)}</span></td>
+        <td class="mono">${st.accepted || 0}/${s.target_completes}</td><td class="mono">${st.submitted || 0}</td><td class="mono">${fmt(st.escrow_balance)}</td><td class="mono">${fmt(st.shortfall)}</td>
+        <td>${s.status === "live" ? `<div class="row"><button class="btn btn-ghost btn-sm" data-a="notify">Re-invite</button><button class="btn btn-ghost btn-sm" data-a="close">Close</button></div>` : s.status === "paused" ? `<button class="btn btn-ghost btn-sm" data-a="close">Close</button>` : ""}</td></tr>`; }).join("")}
+      </tbody></table></div>`;
+    el.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => act(b, b.dataset.a, { survey_id: b.closest("tr").dataset.id })));
+  }
+
+  function paneOrderers(el) {
+    el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Organisation</th><th>Type</th><th>Contact</th><th>Joined</th><th>Verified</th></tr></thead><tbody>
+      ${data.orderers.map((o) => `<tr data-id="${o.id}"><td><b>${esc(o.org_name)}</b></td><td>${esc(o.kind)}</td><td>${esc(o.contact_name || "")}<br><span class="muted">${esc(o.contact_email || "")}</span></td><td class="mono">${when(o.created_at)}</td>
+        <td><label class="check"><input type="checkbox" ${o.verified ? "checked" : ""}> verified</label></td></tr>`).join("")}
+      </tbody></table></div>`;
+    el.querySelectorAll("input[type=checkbox]").forEach((c) => c.addEventListener("change", () => act(c, "verify_orderer", { orderer_id: c.closest("tr").dataset.id, verified: c.checked })));
+  }
+
+  document.getElementById("lock").addEventListener("click", () => { sessionStorage.removeItem("jooop.admin"); secret = ""; renderLogin(); });
+  secret ? load() : renderLogin();
+})();

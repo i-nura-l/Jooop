@@ -1,67 +1,81 @@
 # Setup (all free tiers)
 
-Nothing here costs money. Three values are still undecided and are plain config: the **bot name/token**,
-the **domain**, and the **Supabase project**.
+Nothing here costs money. Still undecided and kept as plain config: the **bot name/token** and the
+**domain**.
 
-## 1. Pitch page on GitHub Pages
+| Part | Where it runs | URL |
+|---|---|---|
+| Pitch + demos | GitHub Pages | `https://i-nura-l.github.io/Jooop/` |
+| Survey list + Telegram Mini App | GitHub Pages | `.../Jooop/app/` |
+| Orderer cabinet | GitHub Pages | `.../Jooop/cabinet/` |
+| Admin console | GitHub Pages (needs the admin secret) | `.../Jooop/admin/` |
+| Database, auth, APIs, bot | Supabase Free | `https://<ref>.supabase.co` |
+
+## 1. GitHub Pages
 
 1. Repo **Settings → Pages → Source: GitHub Actions**.
 2. Merge to `main`. The `Deploy site to GitHub Pages` workflow publishes `site/`.
-3. URL: `https://i-nura-l.github.io/Jooop/` (pitch) and `.../Jooop/app/` (surveys).
-4. Custom domain later: add a `site/CNAME` file with the domain and set DNS as GitHub describes.
+3. Custom domain later: add `site/CNAME` with the domain and set DNS as GitHub describes.
 
-## 2. Supabase (free plan)
+## 2. Supabase project (free plan)
 
-1. Create a project at supabase.com (Free plan). Pick the region closest to Kyrgyzstan that's offered
-   (Frankfurt is a common choice). Note: data is then stored outside Kyrgyzstan, which is why the bot asks
-   for cross-border consent.
-2. Install the CLI and link: `supabase login && supabase link --project-ref <ref>`.
-3. Apply the schema: `supabase db push`. For demo surveys, run `supabase/seed.sql` in the SQL editor.
-4. Free projects pause after a week without activity, and there are no backups. Export nightly
-   (`supabase db dump`) until you move to Pro.
+1. Create a project (Free). Frankfurt (`eu-central-1`) is the closest region. Data is then stored outside
+   Kyrgyzstan, which is why the bot asks for cross-border consent.
+2. **Authentication → URL configuration**: set Site URL to the cabinet URL
+   (`https://i-nura-l.github.io/Jooop/cabinet/`) and add it to Redirect URLs. Confirmation and password
+   reset emails link back there.
+3. The built-in email sender only allows a few emails per hour. Fine for the first orderers; add a free
+   SMTP provider (e.g. Resend or Brevo free tier) under **Authentication → SMTP** before a launch push.
+4. Free projects pause after a week without activity and have no backups. Run `supabase db dump`
+   regularly until you move to Pro.
 
 ## 3. Telegram bot
 
-1. Create the bot with @BotFather, choose the name, copy the token.
-2. Set secrets and deploy:
+1. Create the bot with @BotFather and copy the token.
+2. Deploy everything (schema, secrets, five functions, webhook, commands, menu button):
 
    ```sh
-   supabase secrets set TELEGRAM_BOT_TOKEN=<token> TELEGRAM_WEBHOOK_SECRET=$(openssl rand -hex 24) \
-     ADMIN_SECRET=$(openssl rand -hex 24) WEBAPP_URL=https://i-nura-l.github.io/Jooop/app/
-   supabase functions deploy telegram-bot --no-verify-jwt
-   supabase functions deploy miniapp-api --no-verify-jwt
-   supabase functions deploy moderate-survey --no-verify-jwt
+   export SUPABASE_PROJECT_REF=<ref> TELEGRAM_BOT_TOKEN=<token> WEBAPP_URL=https://i-nura-l.github.io/Jooop/app/
+   ./scripts/deploy.sh
    ```
-3. Point Telegram at the function:
 
-   ```sh
-   curl "https://api.telegram.org/bot<token>/setWebhook" \
-     -d url=https://<ref>.supabase.co/functions/v1/telegram-bot -d secret_token=<TELEGRAM_WEBHOOK_SECRET>
-   ```
-4. In @BotFather, set the Mini App / menu button URL to `WEBAPP_URL`.
+   It prints the **admin secret** once. Keep it; you type it into the admin console.
+   Re-run `./scripts/setup-telegram.sh` alone to change commands or the menu button.
 
-## 4. Connect the survey page
+## 4. Connect the web pages
 
-Fill `site/app/config.js` with the Supabase URL, the **anon** key (safe to publish) and the bot username.
-Outside Telegram the page lists live surveys and links to the bot; inside Telegram it shows the
-respondent's matched surveys, wallet, and runs the survey.
+Fill `site/app/config.js` (used by the survey page, the cabinet and the admin console):
 
-## Admin tasks in Stage 1 (SQL editor)
-
-```sql
--- set the role so workflow functions accept the call
-select set_config('request.jwt.claims', '{"role":"service_role"}', false);
-
-select confirm_deposit('<deposit id>', 'bank ref 123');               -- orderer's transfer arrived
-select record_moderation('<survey id>', 'human', 'Nurali', 'approved', '[]');
-select launch_survey('<survey id>');
-select * from payout_requests where status = 'requested';             -- pay these in MBank Business
-select mark_payout('<payout id>', true, 'MBANK-REF');                 -- or false + reason if it failed
-select settle_survey('<survey id>', '<public seed for random draws>');
+```js
+window.JOOOP_CONFIG = {
+  supabaseUrl: "https://<ref>.supabase.co",
+  supabaseAnonKey: "<anon / publishable key>",   // safe to publish: row level security decides access
+  botUsername: "<bot username without @>",
+  bankDetails: "Bank: ...\nAccount: ...\nRecipient: ...", // shown to orderers when they fund a survey
+};
 ```
+
+## How a survey runs end to end
+
+1. **Orderer** signs up in the cabinet, builds the survey (questions, audience, reward, payout mode), sees
+   the live audience size, price and the automatic content check, and sends it for review.
+2. **Moderation**: clean surveys are approved automatically; flagged ones wait in the admin console.
+3. **Funding**: the orderer transfers the escrow amount with the shown reference and clicks "I've sent the
+   transfer" (or uses credit left from earlier surveys). The admin confirms it once the money arrives.
+4. **Launch**: the orderer launches; every matched respondent gets a Telegram invitation.
+5. **Answering**: respondents answer right in the chat (buttons, one question per message) or in the Mini
+   App. Clean answers are accepted and paid at once; flagged answers wait for the orderer's review.
+6. **Results**: live charts, the response table (pseudonymous keys, demographics only with consent),
+   accept/reject, star ratings for "best answers", CSV export.
+7. **Close**: the orderer closes the survey; bonuses are paid, the draw seed is published, unused escrow
+   returns to the orderer's credit.
+8. **Payouts**: respondents withdraw from the bot or Mini App. The admin exports the list, pays from the
+   business MBank account and marks each payout paid or failed; respondents get a Telegram message.
 
 ## Tests
 
-- `./scripts/test-db.sh` runs the migration, seed and a workflow test (matching, quotas, quality flags,
-  escrow, bonuses, refunds, payouts, deletion, anon access) on a throwaway PostgreSQL.
+- `./scripts/test-db.sh` runs the migrations, seed and two test files on a throwaway PostgreSQL:
+  matching, quotas, quality flags, escrow, bonuses, refunds, payouts, deletion, anon access, orderer
+  isolation, price enforcement, pause/resume, close and credit.
 - `deno check supabase/functions/*/index.ts` and `deno test --allow-env supabase/functions/_shared/`.
+- Full local stack: `supabase start`, then `supabase functions serve`.

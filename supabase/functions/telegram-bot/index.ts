@@ -1,4 +1,5 @@
-// Jooop Telegram bot (webhook). Respondent onboarding, survey list, balance, withdrawals, data deletion.
+// Jooop Telegram bot (webhook). Respondent onboarding, surveys answered in the chat (survey.ts), balance,
+// withdrawals, data deletion.
 //
 // Deploy:   supabase functions deploy telegram-bot --no-verify-jwt
 // Webhook:  curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
@@ -12,6 +13,7 @@ import { config } from "../_shared/config.ts";
 import { db, hasConsent, profileOf, recordConsent, respondentByTelegram, type Profile, type Respondent } from "../_shared/db.ts";
 import { escapeHtml, grid, inline, send, tg, toE164, type InlineButton } from "../_shared/telegram.ts";
 import { OPTIONS, pickLang, t, type Lang } from "../_shared/i18n.ts";
+import { onSurveyCallback, onSurveyText, startSurvey } from "./survey.ts";
 
 type Step =
   | "terms" | "gender" | "birth_year" | "region" | "languages" | "occupation"
@@ -105,12 +107,14 @@ async function showSurveys(chat: number, r: Respondent) {
   const { data, error } = await db().rpc("matched_surveys", { p_respondent: r.id });
   if (error) throw error;
   if (!data?.length) return send(chat, t(lang, "noSurveys"), mainMenu(lang));
-  const lines = data.map((s: any) => `• <b>${escapeHtml(s.title)}</b>\n   ${s.est_minutes} min · ${Math.round(s.reward_som)} som · ${s.spots_left} left`);
-  const buttons: InlineButton[][] = config.webAppUrl
-    ? data.slice(0, 8).map((s: any) => [{ text: `${s.title.slice(0, 40)} · ${Math.round(s.reward_som)} som`, web_app: { url: `${config.webAppUrl}?survey=${s.id}` } }])
-    : [];
-  const text = `${t(lang, "surveysHead")}\n\n${lines.join("\n")}${config.webAppUrl ? "" : "\n\n" + t(lang, "appNotReady")}`;
-  return send(chat, text, buttons.length ? inline(buttons) : mainMenu(lang));
+  const lines = data.map((s: any) => `• <b>${escapeHtml(s.title)}</b>\n   ${t(lang, "listLine", { m: s.est_minutes, r: Math.round(s.reward_som), n: s.spots_left })}`);
+  // Each survey can be answered right here in the chat; with the Mini App configured it can also open there.
+  const buttons: InlineButton[][] = data.slice(0, 8).map((s: any) => {
+    const row: InlineButton[] = [{ text: `▶ ${s.title.slice(0, 34)} · ${Math.round(s.reward_som)} ${t(lang, "som")}`, callback_data: `s:${s.id}` }];
+    if (config.webAppUrl) row.push({ text: "📱", web_app: { url: `${config.webAppUrl}?survey=${s.id}` } });
+    return row;
+  });
+  return send(chat, `${t(lang, "surveysHead")}\n\n${lines.join("\n")}`, inline(buttons));
 }
 
 async function showBalance(chat: number, r: Respondent) {
@@ -181,7 +185,13 @@ async function onText(msg: any) {
   const lang = r?.ui_language ?? pickLang(from.language_code);
 
   if (!r || text === "/start" || text.startsWith("/start ")) {
-    if (r && r.status === "active") return ask(chat, r);
+    if (r && r.status === "active") {
+      // Deep link from the website: t.me/<bot>?start=s_<survey id>
+      const m = text.match(/^\/start s_([0-9a-f-]{36})$/i);
+      const p = await profileOf(r.id);
+      if (m && (await nextStep(r, p)) === "done") return startSurvey(chat, r, m[1]);
+      return ask(chat, r);
+    }
     return send(chat, t(lang, "welcome"), {
       keyboard: [[{ text: t(lang, "shareButton"), request_contact: true }]],
       resize_keyboard: true, one_time_keyboard: true,
@@ -203,7 +213,10 @@ async function onText(msg: any) {
       return send(chat, "Тил / Язык / Language", inline([[{ text: "Кыргызча", callback_data: "lang:ky" }, { text: "Русский", callback_data: "lang:ru" }, { text: "English", callback_data: "lang:en" }]]));
   }
 
-  // Free text is only expected for the birth year step.
+  // An answer to an open text/number question in a chat survey?
+  if (await onSurveyText(chat, r, text)) return;
+
+  // Otherwise free text is only expected for the birth year step.
   const p = await profileOf(r.id);
   if ((await nextStep(r, p)) === "birth_year") {
     const year = Number(text);
@@ -221,7 +234,9 @@ async function onCallback(cb: any) {
   const r = await respondentByTelegram(cb.from.id);
   if (!r || r.status !== "active") return;
   const lang = r.ui_language;
-  const [k, v] = String(cb.data).split(":");
+  const [k, v, w] = String(cb.data).split(":");
+  if (k === "s") return startSurvey(chat, r, v);
+  if (await onSurveyCallback(cb, r, k, v, w)) return;
   const evidence = { telegram_message_id: msgId, telegram_user_id: cb.from.id, at: new Date().toISOString() };
   const clearButtons = () => tg("editMessageReplyMarkup", { chat_id: chat, message_id: msgId, reply_markup: { inline_keyboard: [] } });
 

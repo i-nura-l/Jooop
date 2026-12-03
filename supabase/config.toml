@@ -14,3 +14,9 @@ verify_jwt = false
 
 [functions.moderate-survey]
 verify_jwt = false
+
+[functions.orderer-api]
+verify_jwt = false
+
+[functions.admin-api]
+verify_jwt = false

@@ -100,10 +100,8 @@ select set_config('request.jwt.claims', '{"role":"anon"}', false);
 do $$ declare n int; begin
   select count(*) into n from list_open_surveys();
   assert n = 2, format('2 open surveys expected (one settled), got %s', n);
-  begin
-    perform count(*) from respondents;
-    raise exception 'anon read respondents';
-  exception when insufficient_privilege then null; end;
+  select count(*) into n from respondents;
+  assert n = 0, 'anon must not see respondents (RLS)';
 end $$;
 reset role;
 select 'ALL WORKFLOW TESTS PASSED' as result;
