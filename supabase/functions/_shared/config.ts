@@ -17,7 +17,7 @@ export const config = {
   /** Optional. When unset, webhookSecret() in telegram.ts derives one from the bot token. */
   get webhookSecretOverride() { return env("TELEGRAM_WEBHOOK_SECRET", false); },
   /** Public URL of site/app/. Defaults to GitHub Pages; set WEBAPP_URL once the domain is chosen. */
-  get webAppUrl() { return (env("WEBAPP_URL", false) || "https://i-nura-l.github.io/Jooop/app/").replace(/\/?$/, "/"); },
+  get webAppUrl() { return (env("WEBAPP_URL", false) || "https://jooop.me/app/").replace(/\/?$/, "/"); },
   /** Only for local tests against a fake Telegram server. */
   get telegramApiBase() { return env("TELEGRAM_API_BASE", false) || "https://api.telegram.org"; },
   /** Empty when unset: the admin API then refuses every call. */

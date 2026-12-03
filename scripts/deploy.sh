@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-shot deploy with the Supabase CLI (https://supabase.com/docs/guides/cli). Free plan is enough.
 #
-#   export SUPABASE_PROJECT_REF=abcd1234 TELEGRAM_BOT_TOKEN=123:abc WEBAPP_URL=https://<user>.github.io/Jooop/app/
+#   export SUPABASE_PROJECT_REF=abcd1234 TELEGRAM_BOT_TOKEN=123:abc WEBAPP_URL=https://jooop.me/app/
 #   ./scripts/deploy.sh
 #
 # Generates TELEGRAM_WEBHOOK_SECRET and ADMIN_SECRET if you don't set them, and prints the admin secret once.
