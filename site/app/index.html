@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jooop Surveys</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: single column app, max 720px; list of survey cards → survey runner. Same tokens as the pitch page. */
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --ink: #111a2b; --muted: #586379; --line: #dde2ea;
+  --accent: #c4122f; --accent-soft: #fbe7ea; --gold: #e7a300; --gold-soft: #fdf3d8;
+  --sky: #2160c4; --sky-soft: #e5eefb; --ok: #18865a; --ok-soft: #e2f4ec;
+  --f-display: "Unbounded", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d121c; --surface: #151c2a; --ink: #e9edf4; --muted: #9aa5ba; --line: #263044;
+    --accent: #ff4d63; --accent-soft: #3a1720; --gold: #ffc23d; --gold-soft: #33290e;
+    --sky: #6fa0ff; --sky-soft: #16264a; --ok: #3ccf8e; --ok-soft: #10301f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d121c; --surface: #151c2a; --ink: #e9edf4; --muted: #9aa5ba; --line: #263044;
+  --accent: #ff4d63; --accent-soft: #3a1720; --gold: #ffc23d; --gold-soft: #33290e;
+  --sky: #6fa0ff; --sky-soft: #16264a; --ok: #3ccf8e; --ok-soft: #10301f; color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.55 var(--f-body); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+.app { max-width: 720px; margin: 0 auto; padding-block: 16px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; }
+header.top { display: flex; align-items: center; gap: 10px; }
+.brand { font: 800 1.1rem/1 var(--f-display); display: flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; }
+.langs { margin-left: auto; display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.langs button { border: 0; background: transparent; color: var(--muted); font: 600 0.78rem/1 var(--f-mono); padding: 6px 9px; border-radius: 999px; cursor: pointer; }
+.langs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.banner { padding: 12px 14px; border-radius: var(--r); background: var(--gold-soft); font-size: 0.88rem; display: grid; gap: 2px; }
+.banner b { font-weight: 700; }
+.wallet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wallet div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; }
+.wallet .v { font: 600 1.05rem/1.2 var(--f-mono); font-variant-numeric: tabular-nums; }
+.k { font: 600 0.68rem/1.2 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.tools { display: grid; gap: 10px; }
+.search { width: 100%; font: 500 0.95rem/1 var(--f-body); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 600 0.8rem/1 var(--f-body); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.list { display: grid; gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 10px; }
+.card h2 { font: 700 1.02rem/1.3 var(--f-body); }
+.card p { color: var(--muted); font-size: 0.9rem; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pill { font: 600 0.75rem/1 var(--f-mono); padding: 6px 8px; border-radius: 8px; background: var(--bg); color: var(--muted); font-variant-numeric: tabular-nums; }
+.pill.reward { background: var(--ok-soft); color: var(--ok); font-size: 0.85rem; }
+.pill.mode { background: var(--sky-soft); color: var(--sky); }
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.spots { font-size: 0.8rem; color: var(--muted); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 700 0.9rem/1 var(--f-body); padding: 11px 16px; border-radius: 999px; border: 1.5px solid transparent; cursor: pointer; text-decoration: none; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.empty { text-align: center; color: var(--muted); padding: 32px 12px; }
+/* runner */
+.runner { display: grid; gap: 14px; }
+.progress { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.progress div { height: 100%; background: var(--accent); transition: width .3s ease; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: grid; gap: 14px; }
+.q h2 { font: 700 1.1rem/1.35 var(--f-body); }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); cursor: pointer; font-weight: 600; }
+.opt:has(input:checked) { border-color: var(--sky); background: var(--sky-soft); }
+.opt input { accent-color: var(--sky); width: 18px; height: 18px; margin: 0; }
+.scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.scale label { display: grid; place-items: center; padding: 12px 0; border-radius: 10px; border: 1.5px solid var(--line); font: 600 1rem/1 var(--f-mono); cursor: pointer; }
+.scale label:has(input:checked) { border-color: var(--sky); background: var(--sky-soft); }
+.scale input { position: absolute; opacity: 0; pointer-events: none; }
+.scale-ends { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
+textarea, input[type=number] { width: 100%; font: 500 0.95rem/1.4 var(--f-body); padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); }
+textarea { min-height: 110px; resize: vertical; }
+.nav-row { display: flex; gap: 8px; justify-content: space-between; }
+.done { text-align: center; display: grid; gap: 10px; justify-items: center; padding: 28px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.done .big { font: 800 2rem/1 var(--f-display); color: var(--ok); }
+.err { color: var(--accent); font-size: 0.88rem; }
+footer { color: var(--muted); font-size: 0.8rem; text-align: center; }
+footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="../index.html" aria-label="About Jooop">
+      <svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="20" cy="20" r="7" fill="var(--gold)"/><path d="M6 14 L34 26 M6 26 L34 14 M10 9 L30 31 M10 31 L30 9" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
+      Jooop
+    </a>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-l="ky" aria-pressed="false">KY</button>
+      <button type="button" data-l="ru" aria-pressed="false">RU</button>
+      <button type="button" data-l="en" aria-pressed="true">EN</button>
+    </div>
+  </header>
+  <div id="view"></div>
+  <footer><span id="modeNote"></span> · <a href="../index.html">About Jooop</a></footer>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  const CFG = Object.assign({ supabaseUrl: "", supabaseAnonKey: "", botUsername: "" }, window.JOOOP_CONFIG || {});
+  const LIVE = Boolean(CFG.supabaseUrl && CFG.supabaseAnonKey);
+  const inTelegramUrl = /tgWebAppData=/.test(location.hash + location.search);
+  let TG = null; // Telegram.WebApp once loaded
+
+  /* ---------- UI strings ---------- */
+  const S = {
+    en: { title: "Surveys", sub: "Paid surveys in Kyrgyzstan. Rewards go to the wallet linked to your phone.", search: "Search surveys", any: "Any length", short: "Up to 5 min", mid: "Up to 10 min", sortReward: "Highest reward", sortTime: "Shortest", min: "min", som: "som", left: "spots left", take: "Answer", openTg: "Answer in Telegram", preview: "Try a preview", demo: "<b>Demo mode.</b> Sample surveys, nothing is saved. Connect Supabase in config.js to show real ones.", liveWeb: "<b>Want to answer?</b> Open Jooop in Telegram and share your phone number so we can pay you.", none: "No surveys match. Try another filter.", balance: "Balance", pending: "Pending", paid: "Paid out", back: "Back", next: "Next", submit: "Submit", required: "Please answer this question.", thanks: "Thank you!", accepted: "Your answers were accepted. The reward is on your balance.", submitted: "Your answers were received and will be checked before payout.", previewDone: "That was a preview. In the real survey, your reward would now be added to your balance.", toList: "Back to surveys", fixed: "Paid per answer", best: "Bonus for best answers", random: "Prize draw", q: "Question", of: "of", low: "Not at all", high: "Very", type: "Type your answer", mode_demo: "Demo data", mode_live: "Live", mode_tg: "Telegram", notReg: "Open the Jooop bot and share your phone number first.", err: "Something went wrong. Please try again." },
+    ru: { title: "Опросы", sub: "Платные опросы в Кыргызстане. Вознаграждение приходит на кошелёк, привязанный к вашему номеру.", search: "Поиск опросов", any: "Любая длина", short: "До 5 мин", mid: "До 10 мин", sortReward: "Больше оплата", sortTime: "Короче", min: "мин", som: "сом", left: "мест осталось", take: "Пройти", openTg: "Пройти в Telegram", preview: "Посмотреть пример", demo: "<b>Демо-режим.</b> Примеры опросов, ничего не сохраняется. Подключите Supabase в config.js.", liveWeb: "<b>Хотите пройти?</b> Откройте Jooop в Telegram и поделитесь номером, чтобы мы могли вам заплатить.", none: "Ничего не найдено. Попробуйте другой фильтр.", balance: "Баланс", pending: "На проверке", paid: "Выплачено", back: "Назад", next: "Далее", submit: "Отправить", required: "Ответьте, пожалуйста, на вопрос.", thanks: "Спасибо!", accepted: "Ответы приняты. Вознаграждение на вашем балансе.", submitted: "Ответы получены и будут проверены перед выплатой.", previewDone: "Это был пример. В настоящем опросе вознаграждение пришло бы на баланс.", toList: "К опросам", fixed: "Оплата за ответ", best: "Бонус лучшим", random: "Розыгрыш", q: "Вопрос", of: "из", low: "Совсем нет", high: "Очень", type: "Ваш ответ", mode_demo: "Демо", mode_live: "Онлайн", mode_tg: "Telegram", notReg: "Сначала откройте бота Jooop и поделитесь номером.", err: "Что-то пошло не так. Попробуйте ещё раз." },
+    ky: { title: "Сурамжылоолор", sub: "Кыргызстандагы акы төлөнүүчү сурамжылоолор. Сыйлык номериңизге байланган капчыкка келет.", search: "Сурамжылоо издөө", any: "Каалаган узундук", short: "5 мүн. чейин", mid: "10 мүн. чейин", sortReward: "Көбүрөөк төлөм", sortTime: "Кыскасы", min: "мүн", som: "сом", left: "орун калды", take: "Жооп берүү", openTg: "Telegram'да жооп берүү", preview: "Мисалды көрүү", demo: "<b>Демо режим.</b> Мисал сурамжылоолор, эч нерсе сакталбайт. config.js'те Supabase туташтырыңыз.", liveWeb: "<b>Жооп бергиңиз келеби?</b> Jooop'ту Telegram'да ачып, номериңиз менен бөлүшүңүз.", none: "Эч нерсе табылган жок. Башка чыпка тандаңыз.", balance: "Баланс", pending: "Текшерүүдө", paid: "Төлөндү", back: "Артка", next: "Кийинки", submit: "Жөнөтүү", required: "Сураныч, суроого жооп бериңиз.", thanks: "Рахмат!", accepted: "Жоопторуңуз кабыл алынды. Сыйлык балансыңызда.", submitted: "Жоопторуңуз алынды, төлөөдөн мурун текшерилет.", previewDone: "Бул мисал болчу. Чыныгы сурамжылоодо сыйлык балансыңызга түшмөк.", toList: "Сурамжылоолорго", fixed: "Жооп үчүн төлөм", best: "Мыктыларга бонус", random: "Утуш", q: "Суроо", of: "/", low: "Такыр жок", high: "Абдан", type: "Жообуңуз", mode_demo: "Демо", mode_live: "Онлайн", mode_tg: "Telegram", notReg: "Адегенде Jooop ботун ачып, номериңиз менен бөлүшүңүз.", err: "Бир нерсе туура эмес болду. Кайра аракет кылыңыз.", wallet: "Wallet and history", withdraw: "Withdraw {a} som to {p}", minPay: "You can withdraw from {m} som.", wallets: "Wallet", history: "History", noHistory: "Nothing yet.", wRequested: "Withdrawal requested. Payouts go out in batches, usually within 1–3 working days.", st_accepted: "accepted", st_submitted: "under review", st_rejected: "rejected", st_expired: "expired", st_requested: "requested", st_processing: "sending", st_paid: "paid", st_failed: "failed", st_cancelled: "cancelled", wallet: "Кошелёк и история", withdraw: "Вывести {a} сом на {p}", minPay: "Вывод от {m} сом.", wallets: "Кошелёк", history: "История", noHistory: "Пока пусто.", wRequested: "Заявка на вывод принята. Выплаты уходят пакетами, обычно за 1–3 рабочих дня.", st_accepted: "принят", st_submitted: "на проверке", st_rejected: "отклонён", st_expired: "истёк", st_requested: "заявка", st_processing: "отправляется", st_paid: "выплачено", st_failed: "не прошла", st_cancelled: "отменена", wallet: "Капчык жана тарых", withdraw: "{a} сомду {p} номерине чыгаруу", minPay: "{m} сомдон баштап чыгарууга болот.", wallets: "Капчык", history: "Тарых", noHistory: "Азырынча бош.", wRequested: "Чыгаруу арызы кабыл алынды. Төлөмдөр адатта 1–3 иш күнүндө жөнөтүлөт.", st_accepted: "кабыл алынды", st_submitted: "текшерүүдө", st_rejected: "четке кагылды", st_expired: "мөөнөтү өттү", st_requested: "арыз", st_processing: "жөнөтүлүүдө", st_paid: "төлөндү", st_failed: "өткөн жок", st_cancelled: "жокко чыгарылды" }
+  };
+  let lang = "en";
+  try { lang = localStorage.getItem("jooop.lang") || (navigator.language || "").slice(0, 2); } catch (e) {}
+  if (!S[lang]) lang = "en";
+  const s = k => S[lang][k];
+  const tx = v => (v && typeof v === "object") ? (v[lang] || v.ru || v.en || Object.values(v)[0]) : (v || "");
+  const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const view = document.getElementById("view");
+
+  /* ---------- demo data (mirrors supabase/seed.sql) ---------- */
+  const DEMO = [
+    { id: "d1", title: { en: "Public transport in Bishkek and Osh", ru: "Общественный транспорт в Бишкеке и Оше", ky: "Бишкек менен Оштогу коомдук транспорт" },
+      description: { en: "How you get around the city, what you pay, and what would make buses and marshrutkas better.", ru: "Как вы передвигаетесь по городу и что улучшило бы автобусы и маршрутки.", ky: "Шаарда кантип жүрөсүз жана автобус, маршруткаларды эмне жакшыртат." },
+      est_minutes: 8, reward_som: 60, spots_left: 143, payout_mode: "fixed_per_valid", audience: "age 18–65 · Bishkek, Osh, Chüy",
+      questions: [
+        { id: "q1", type: "single", text: { en: "How often do you take a bus or marshrutka?", ru: "Как часто вы ездите на автобусе или маршрутке?", ky: "Автобус же маршруткага канчалык көп отурасыз?" }, options: [{ id: "daily", text: { en: "Daily", ru: "Каждый день", ky: "Күн сайын" } }, { id: "weekly", text: { en: "A few times a week", ru: "Несколько раз в неделю", ky: "Жумасына бир нече жолу" } }, { id: "rarely", text: { en: "Rarely", ru: "Редко", ky: "Сейрек" } }, { id: "never", text: { en: "Never", ru: "Никогда", ky: "Эч качан" } }] },
+        { id: "q2", type: "scale", min: 1, max: 5, text: { en: "How satisfied are you with public transport?", ru: "Насколько вы довольны общественным транспортом?", ky: "Коомдук транспортко канчалык ыраазысыз?" } },
+        { id: "q3", type: "multi", text: { en: "What bothers you most? (choose up to 3)", ru: "Что вас больше всего не устраивает? (до 3)", ky: "Эмне көбүрөөк тынчсыздандырат? (3кө чейин)" }, options: [{ id: "crowded", text: { en: "Crowded", ru: "Переполнено", ky: "Адам көп" } }, { id: "wait", text: { en: "Long waits", ru: "Долго ждать", ky: "Узак күтүү" } }, { id: "price", text: { en: "Price", ru: "Цена", ky: "Баасы" } }, { id: "safety", text: { en: "Safety", ru: "Безопасность", ky: "Коопсуздук" } }, { id: "routes", text: { en: "Routes", ru: "Маршруты", ky: "Каттамдар" } }] },
+        { id: "q5", type: "text", required: false, text: { en: "One thing you would change first?", ru: "Что бы вы изменили в первую очередь?", ky: "Биринчи кезекте эмнени өзгөртмөк элеңиз?" } }
+      ] },
+    { id: "d2", title: { en: "Mobile banking habits", ru: "Привычки мобильного банкинга", ky: "Мобилдик банкинг адаттары" },
+      description: { en: "Which apps you use to pay and send money, and what you trust.", ru: "Какими приложениями вы платите и переводите деньги и чему доверяете.", ky: "Кайсы тиркемелер менен төлөйсүз жана эмнеге ишенесиз." },
+      est_minutes: 12, reward_som: 63, spots_left: 150, payout_mode: "best_answers", audience: "age 18–55",
+      questions: [
+        { id: "q1", type: "multi", text: { en: "Which apps do you use to pay?", ru: "Какими приложениями вы платите?", ky: "Кайсы тиркемелер менен төлөйсүз?" }, options: [{ id: "mbank", text: "MBank" }, { id: "odengi", text: "O!Dengi" }, { id: "optima", text: "Optima24" }, { id: "bakai", text: "Bakai24" }] },
+        { id: "q2", type: "scale", min: 1, max: 5, text: { en: "How much do you trust mobile banking?", ru: "Насколько вы доверяете мобильному банкингу?", ky: "Мобилдик банкингге канчалык ишенесиз?" } },
+        { id: "q3", type: "text", text: { en: "What stopped you from using a banking app at least once?", ru: "Что хотя бы раз мешало вам пользоваться банковским приложением?", ky: "Банк тиркемесин колдонууга эмне тоскоол болгон?" } }
+      ] },
+    { id: "d3", title: { en: "Student life and part-time work", ru: "Студенческая жизнь и подработка", ky: "Студенттик жашоо жана кошумча иш" },
+      description: { en: "A short thesis survey for students about jobs, income and study time.", ru: "Короткий опрос для диплома о работе, доходе и учёбе.", ky: "Студенттер үчүн иш, киреше жана окуу тууралуу кыска сурамжылоо." },
+      est_minutes: 5, reward_som: 20, spots_left: 96, payout_mode: "random_draw", audience: "age 17–30 · students",
+      questions: [
+        { id: "q1", type: "single", text: { en: "Do you work while studying?", ru: "Вы работаете во время учёбы?", ky: "Окуп жатып иштейсизби?" }, options: [{ id: "yes_full", text: { en: "Yes, full-time", ru: "Да, полный день", ky: "Ооба, толук күн" } }, { id: "yes_part", text: { en: "Yes, part-time", ru: "Да, частично", ky: "Ооба, жарым күн" } }, { id: "no", text: { en: "No", ru: "Нет", ky: "Жок" } }] },
+        { id: "q2", type: "number", min: 0, max: 80, text: { en: "Hours of paid work per week", ru: "Часов оплачиваемой работы в неделю", ky: "Жумасына акы төлөнүүчү иш сааты" } }
+      ] }
+  ];
+
+  /* ---------- data access ---------- */
+  const functionsUrl = CFG.supabaseUrl.replace(/\/$/, "") + "/functions/v1/miniapp-api";
+  async function rpcPublic(fn) {
+    const r = await fetch(CFG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, {
+      method: "POST", headers: { apikey: CFG.supabaseAnonKey, authorization: "Bearer " + CFG.supabaseAnonKey, "content-type": "application/json" }, body: "{}"
+    });
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  }
+  async function api(action, extra) {
+    const r = await fetch(functionsUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ action, initData: TG.initData }, extra || {})) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || r.status); e.code = j.error; throw e; }
+    return j;
+  }
+
+  /* ---------- state ---------- */
+  const st = { mode: "demo", surveys: [], wallet: null, q: "", len: "any", sort: "reward", banner: "" };
+
+  function setLang(l) {
+    lang = l; try { localStorage.setItem("jooop.lang", l); } catch (e) {}
+    document.documentElement.lang = l;
+    document.querySelectorAll(".langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l));
+    if (current.render) current.render();
+  }
+  document.querySelector(".langs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setLang(b.dataset.l); });
+  const current = { render: null };
+
+  /* ---------- list view ---------- */
+  function renderList() {
+    current.render = renderList;
+    document.getElementById("modeNote").textContent = s("mode_" + st.mode);
+    let items = st.surveys.filter(x => {
+      const hay = (tx(x.title) + " " + tx(x.description || "") + " " + (x.audience || "")).toLowerCase();
+      if (st.q && !hay.includes(st.q.toLowerCase())) return false;
+      if (st.len === "5" && x.est_minutes > 5) return false;
+      if (st.len === "10" && x.est_minutes > 10) return false;
+      return true;
+    });
+    items.sort((a, b) => st.sort === "reward" ? b.reward_som - a.reward_som : a.est_minutes - b.est_minutes);
+    const banner = st.mode === "demo" ? s("demo") : st.mode === "live" ? s("liveWeb") : "";
+    const w = st.wallet;
+    view.innerHTML = `
+      <div style="display:grid;gap:6px"><h1 style="font:800 1.5rem/1.15 var(--f-display)">${s("title")}</h1><p style="color:var(--muted)">${s("sub")}</p></div>
+      ${banner ? `<div class="banner" style="margin-top:14px">${banner}</div>` : ""}
+      ${w ? `<div class="wallet" style="margin-top:14px"><div><span class="k">${s("balance")}</span><span class="v">${Math.round(w.balance)} ${s("som")}</span></div><div><span class="k">${s("pending")}</span><span class="v">${Math.round(w.pending_review)}</span></div><div><span class="k">${s("paid")}</span><span class="v">${Math.round(w.paid_out)}</span></div></div><button type="button" class="btn btn-ghost" id="toWallet" style="margin-top:8px;width:100%">${s("wallet")} →</button>` : ""}
+      <div class="tools" style="margin-top:14px">
+        <input class="search" id="q" type="search" placeholder="${s("search")}" value="${esc(st.q)}" aria-label="${s("search")}">
+        <div class="chips" role="group" aria-label="Filters">
+          ${[["any", s("any")], ["5", s("short")], ["10", s("mid")]].map(([v, l]) => `<button type="button" class="chip" data-len="${v}" aria-pressed="${st.len === v}">${l}</button>`).join("")}
+          <span style="flex:1"></span>
+          ${[["reward", s("sortReward")], ["time", s("sortTime")]].map(([v, l]) => `<button type="button" class="chip" data-sort="${v}" aria-pressed="${st.sort === v}">${l}</button>`).join("")}
+        </div>
+      </div>
+      <div class="list" style="margin-top:14px">${items.length ? items.map(card).join("") : `<div class="empty">${s("none")}</div>`}</div>`;
+    const qi = document.getElementById("q");
+    qi.addEventListener("input", e => { st.q = e.target.value; const pos = e.target.selectionStart; renderList(); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(pos, pos); });
+    view.querySelectorAll("[data-len]").forEach(b => b.onclick = () => { st.len = b.dataset.len; renderList(); });
+    view.querySelectorAll("[data-sort]").forEach(b => b.onclick = () => { st.sort = b.dataset.sort; renderList(); });
+    view.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openSurvey(b.dataset.open));
+    const tw = document.getElementById("toWallet"); if (tw) tw.onclick = renderWallet;
+  }
+
+  /* ---------- wallet (Telegram only) ---------- */
+  async function renderWallet(note) {
+    current.render = () => renderWallet(note);
+    if (TG) TG.BackButton.show();
+    let d;
+    try { d = await api("wallet"); } catch (e) { return showError(s("err")); }
+    const bal = Number(d.wallet ? d.wallet.balance : 0);
+    const fill = (k, v) => Object.entries(v).reduce((a, [x, y]) => a.split("{" + x + "}").join(y), s(k));
+    view.innerHTML = `<div class="runner">
+      <h1 style="font:800 1.4rem/1.15 var(--f-display)">${s("wallets")}</h1>
+      <div class="wallet"><div><span class="k">${s("balance")}</span><span class="v">${Math.round(bal)} ${s("som")}</span></div><div><span class="k">${s("pending")}</span><span class="v">${Math.round(d.wallet ? d.wallet.pending_review : 0)}</span></div><div><span class="k">${s("paid")}</span><span class="v">${Math.round(d.wallet ? d.wallet.paid_out : 0)}</span></div></div>
+      ${typeof note === "string" ? `<div class="banner">${esc(note)}</div>` : ""}
+      ${bal >= d.min_payout ? `<button type="button" class="btn btn-primary" id="wd">${esc(fill("withdraw", { a: Math.round(bal), p: d.phone }))}</button>` : `<p style="color:var(--muted)">${esc(fill("minPay", { m: d.min_payout }))}</p>`}
+      <h2 style="font:700 1rem/1.3 var(--f-body);margin-top:6px">${s("history")}</h2>
+      <div class="list">${(d.history || []).length ? d.history.map(h => `<div class="card" style="padding:12px 14px;gap:4px"><div class="card-foot"><b>${esc(h.kind === "payout" ? s("wallets") + " → " + h.title : h.title)}</b><span class="pill ${Number(h.amount) > 0 ? "reward" : ""}">${Number(h.amount) > 0 ? "+" : ""}${Math.round(h.amount)} ${s("som")}</span></div><span class="spots">${new Date(h.at).toLocaleDateString()} · ${esc(s("st_" + h.status) || h.status)}</span></div>`).join("") : `<div class="empty">${s("noHistory")}</div>`}</div>
+      <button type="button" class="btn btn-ghost" id="back">${s("back")}</button></div>`;
+    document.getElementById("back").onclick = () => { if (TG) TG.BackButton.hide(); load().then(renderList); };
+    const wd = document.getElementById("wd");
+    if (wd) wd.onclick = async () => {
+      wd.disabled = true;
+      try { await api("withdraw", {}); renderWallet(s("wRequested")); } catch (e) { wd.disabled = false; renderWallet(s("err")); }
+    };
+  }
+  function card(x) {
+    const modeKey = x.payout_mode === "best_answers" ? "best" : x.payout_mode === "random_draw" ? "random" : "fixed";
+    let action;
+    if (st.mode === "live") {
+      action = CFG.botUsername ? `<a class="btn btn-primary" href="https://t.me/${encodeURIComponent(CFG.botUsername)}?start=s_${encodeURIComponent(x.id)}" target="_blank" rel="noopener">${s("openTg")}</a>` : `<button class="btn btn-ghost" disabled>${s("openTg")}</button>`;
+    } else {
+      action = `<button type="button" class="btn btn-primary" data-open="${esc(x.id)}">${st.mode === "demo" ? s("preview") : s("take")}</button>`;
+    }
+    return `<article class="card">
+      <h2>${esc(tx(x.title))}</h2>
+      ${x.description ? `<p>${esc(tx(x.description))}</p>` : ""}
+      <div class="meta"><span class="pill reward">${Math.round(x.reward_som)} ${s("som")}</span><span class="pill">${x.est_minutes} ${s("min")}</span>${x.payout_mode ? `<span class="pill mode">${s(modeKey)}</span>` : ""}${x.audience ? `<span class="pill">${esc(x.audience)}</span>` : ""}</div>
+      <div class="card-foot"><span class="spots">${x.spots_left} ${s("left")}</span>${action}</div>
+    </article>`;
+  }
+
+  /* ---------- survey runner ---------- */
+  async function openSurvey(id) {
+    let survey, responseId = null;
+    try {
+      if (st.mode === "tg") {
+        const r = await api("open", { survey_id: id });
+        survey = r.survey; responseId = r.response_id;
+        survey.reward_som = st.surveys.find(x => x.id === id)?.reward_som;
+      } else {
+        survey = DEMO.find(x => x.id === id);
+      }
+    } catch (e) { return showError(e.code === "not_registered" ? s("notReg") : s("err")); }
+    if (!survey) return;
+    run(survey, responseId);
+  }
+
+  function run(survey, responseId) {
+    const qs = survey.questions || [];
+    const answers = {};
+    let i = 0, error = "";
+    function render() {
+      current.render = render;
+      const q = qs[i];
+      const pct = Math.round(i / qs.length * 100);
+      view.innerHTML = `<div class="runner">
+        <div style="display:grid;gap:8px"><span class="k">${esc(tx(survey.title))}</span><div class="progress" aria-hidden="true"><div style="width:${pct}%"></div></div><span class="k">${s("q")} ${i + 1} ${s("of")} ${qs.length}</span></div>
+        <form class="q" id="qf" novalidate><h2 id="qt">${esc(tx(q.text))}</h2>${field(q)}${error ? `<p class="err" role="alert">${error}</p>` : ""}</form>
+        <div class="nav-row"><button type="button" class="btn btn-ghost" id="back">${s("back")}</button><button type="button" class="btn btn-primary" id="next">${i === qs.length - 1 ? s("submit") : s("next")}</button></div>
+      </div>`;
+      restore(q);
+      document.getElementById("back").onclick = () => { error = ""; if (i === 0) { renderList(); } else { collect(q); i--; render(); } };
+      document.getElementById("next").onclick = next;
+      document.getElementById("qf").addEventListener("submit", e => { e.preventDefault(); next(); });
+      if (TG) { TG.BackButton.show(); }
+    }
+    function field(q) {
+      const name = "a_" + q.id;
+      if (q.type === "single" || q.type === "multi") {
+        const t = q.type === "single" ? "radio" : "checkbox";
+        return `<div class="opts" role="group" aria-labelledby="qt">${(q.options || []).map(o => `<label class="opt"><input type="${t}" name="${name}" value="${esc(o.id)}">${esc(tx(o.text))}</label>`).join("")}</div>`;
+      }
+      if (q.type === "scale") {
+        const lo = q.min || 1, hi = q.max || 5, cells = [];
+        for (let v = lo; v <= hi; v++) cells.push(`<label><input type="radio" name="${name}" value="${v}">${v}</label>`);
+        return `<div class="scale" role="group" aria-labelledby="qt" style="grid-template-columns:repeat(${hi - lo + 1},minmax(0,1fr))">${cells.join("")}</div><div class="scale-ends"><span>${s("low")}</span><span>${s("high")}</span></div>`;
+      }
+      if (q.type === "number") return `<input type="number" id="${name}" name="${name}" min="${q.min ?? ""}" max="${q.max ?? ""}" inputmode="numeric" aria-labelledby="qt">`;
+      return `<textarea id="${name}" name="${name}" placeholder="${s("type")}" aria-labelledby="qt"></textarea>`;
+    }
+    function collect(q) {
+      const f = document.getElementById("qf"); if (!f) return;
+      const name = "a_" + q.id;
+      if (q.type === "multi") answers[q.id] = [...f.querySelectorAll(`input[name="${name}"]:checked`)].map(x => x.value);
+      else if (q.type === "single" || q.type === "scale") answers[q.id] = (f.querySelector(`input[name="${name}"]:checked`) || {}).value;
+      else answers[q.id] = (f.querySelector(`[name="${name}"]`) || {}).value;
+    }
+    function restore(q) {
+      const v = answers[q.id], name = "a_" + q.id; if (v == null) return;
+      if (Array.isArray(v)) v.forEach(x => { const el = view.querySelector(`input[name="${name}"][value="${CSS.escape(x)}"]`); if (el) el.checked = true; });
+      else { const r = view.querySelector(`input[name="${name}"][value="${CSS.escape(String(v))}"]`); if (r) r.checked = true; else { const el = view.querySelector(`[name="${name}"]`); if (el) el.value = v; } }
+    }
+    function isEmpty(v) { return v == null || v === "" || (Array.isArray(v) && !v.length); }
+    async function next() {
+      const q = qs[i]; collect(q);
+      if (q.required !== false && isEmpty(answers[q.id])) { error = s("required"); return render(); }
+      if (q.type === "number" && !isEmpty(answers[q.id])) {
+        const n = Number(answers[q.id]);
+        if (Number.isNaN(n) || (q.min != null && n < q.min) || (q.max != null && n > q.max)) { error = s("required"); return render(); }
+      }
+      error = "";
+      if (i < qs.length - 1) { i++; return render(); }
+      let status = "preview";
+      if (responseId) {
+        try { status = (await api("submit", { response_id: responseId, answers })).status; }
+        catch (e) { error = s("err"); return render(); }
+      }
+      done(status, survey);
+    }
+    render();
+  }
+
+  function done(status, survey) {
+    current.render = () => done(status, survey);
+    if (TG) TG.BackButton.hide();
+    const msg = status === "accepted" ? s("accepted") : status === "submitted" ? s("submitted") : s("previewDone");
+    view.innerHTML = `<div class="done"><span class="big">${s("thanks")}</span>${survey.reward_som ? `<span class="pill reward">+${Math.round(survey.reward_som)} ${s("som")}</span>` : ""}<p>${msg}</p><button type="button" class="btn btn-primary" id="toList">${s("toList")}</button></div>`;
+    document.getElementById("toList").onclick = () => load().then(renderList);
+  }
+  function showError(msg) { view.innerHTML = `<div class="done"><p class="err">${esc(msg)}</p><button type="button" class="btn btn-ghost" id="toList">${s("toList")}</button></div>`; document.getElementById("toList").onclick = renderList; }
+
+  /* ---------- boot ---------- */
+  async function load() {
+    if (st.mode === "tg") {
+      const me = await api("me");
+      st.wallet = me.wallet;
+      st.surveys = (me.surveys || []).map(x => Object.assign({}, x, { description: "" }));
+      if (me.language && S[me.language]) setLang(me.language);
+    } else if (st.mode === "live") {
+      st.surveys = await rpcPublic("list_open_surveys");
+      if (!CFG.botUsername) {
+        try {
+          const r = await fetch(functionsUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "bot" }) });
+          CFG.botUsername = (await r.json()).username || "";
+        } catch (e) {}
+      }
+    } else {
+      st.surveys = DEMO;
+    }
+  }
+  function loadTelegram() {
+    return new Promise(res => {
+      if (!inTelegramUrl) return res(null);
+      const sc = document.createElement("script");
+      sc.src = "https://telegram.org/js/telegram-web-app.js";
+      sc.onload = () => res(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData ? window.Telegram.WebApp : null);
+      sc.onerror = () => res(null);
+      document.head.appendChild(sc);
+    });
+  }
+  async function boot() {
+    setLang(lang);
+    view.innerHTML = `<div class="empty">…</div>`;
+    TG = LIVE ? await loadTelegram() : null;
+    if (TG) {
+      TG.ready(); TG.expand();
+      TG.BackButton.onClick(() => { const b = document.getElementById("back") || document.getElementById("toList"); if (b) b.click(); });
+      st.mode = "tg";
+    } else st.mode = LIVE ? "live" : "demo";
+    try { await load(); }
+    catch (e) {
+      if (e.code === "not_registered") return showError(s("notReg"));
+      st.mode = "demo"; st.surveys = DEMO;
+    }
+    renderList();
+    const want = new URLSearchParams(location.search).get("survey") || (TG && TG.initDataUnsafe && TG.initDataUnsafe.start_param);
+    if (want && st.mode === "tg") openSurvey(want);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

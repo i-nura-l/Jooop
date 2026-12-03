@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jooop · Cabinet</title>
+<meta name="description" content="Jooop orderer cabinet: create surveys, target respondents, pay into escrow and get verified answers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="cabinet.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#/" aria-label="Jooop">
+      <svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="20" cy="20" r="7" fill="var(--gold)"/><path d="M6 14 L34 26 M6 26 L34 14 M10 9 L30 31 M10 31 L30 9" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
+      Jooop <span class="brand-sub" data-t="cabinet">Cabinet</span>
+    </a>
+    <nav class="nav" id="nav" hidden>
+      <a href="#/" data-r="home" data-t="navSurveys">Surveys</a>
+      <a href="#/new" data-r="new" data-t="navNew">New survey</a>
+      <a href="#/billing" data-r="billing" data-t="navBilling">Billing</a>
+      <a href="#/org" data-r="org" data-t="navOrg">Organisation</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language" id="langs">
+      <button type="button" data-l="ky" aria-pressed="false">KG</button>
+      <button type="button" data-l="ru" aria-pressed="true">RU</button>
+      <button type="button" data-l="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+<main class="wrap main" id="view" tabindex="-1"></main>
+<footer class="wrap foot"><a href="../index.html">Jooop</a> · <a href="../app/" data-t="footSurveys">Surveys</a> · <span data-t="footPrivacy">Respondent identities are never shared with orderers.</span></footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="../app/config.js"></script>
+<script src="sb.js"></script>
+<script src="i18n.js"></script>
+<script src="cabinet.js"></script>
+</body>
+</html>
