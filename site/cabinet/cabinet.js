@@ -133,7 +133,7 @@
           if (mode === "reset") { await SB.recover(f.get("email")); errEl.className = "callout ok"; errEl.textContent = t("resetSent"); errEl.hidden = false; return; }
           if (mode === "up") {
             try { localStorage.setItem("jooop.pendingOrg", JSON.stringify({ org_name: f.get("org"), kind: f.get("kind") })); } catch (x) {}
-            const r = await SB.signUp(f.get("email"), f.get("password"), { org_name: f.get("org") });
+            const r = await SB.signUp(f.get("email"), f.get("password"), { org_name: f.get("org"), lang });
             if (!r.confirmed) { errEl.className = "callout info"; errEl.textContent = t("confirmEmail"); errEl.hidden = false; return; }
           } else {
             await SB.signIn(f.get("email"), f.get("password"));

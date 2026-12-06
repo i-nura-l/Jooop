@@ -25,7 +25,7 @@ Nothing here costs money. Still undecided and kept as plain config: the **bot na
    (`https://jooop.me/cabinet/`) and add it to Redirect URLs. Confirmation and password
    reset emails link back there.
 3. The built-in email sender only allows a few emails per hour. Fine for the first orderers; add a free
-   SMTP provider (e.g. Resend or Brevo free tier) under **Authentication → SMTP** before a launch push.
+   SMTP provider before a launch push: see [email.md](email.md).
 4. Free projects pause after a week without activity and have no backups. Run `supabase db dump`
    regularly until you move to Pro.
 
