@@ -20,3 +20,29 @@ verify_jwt = false
 
 [functions.admin-api]
 verify_jwt = false
+
+# Auth emails. The live project is configured in the dashboard (see docs/email.md); these mirror it for
+# `supabase start` / `supabase config push`. Templates come from scripts/build-email-templates.py.
+[auth.rate_limit]
+email_sent = 30
+
+[auth.email.smtp]
+enabled = true
+host = "smtp.resend.com"
+port = 465
+user = "resend"
+pass = "env(RESEND_API_KEY)"
+admin_email = "no-reply@jooop.me"
+sender_name = "Jooop"
+
+[auth.email.template.confirmation]
+subject = "Jooop: подтвердите почту · Confirm your email"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Jooop: сброс пароля · Reset your password"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.email_change]
+subject = "Jooop: подтвердите новую почту · Confirm your new email"
+content_path = "./supabase/templates/email_change.html"
