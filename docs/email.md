@@ -20,22 +20,20 @@ swaps: only the SMTP host, user and password change.
 
 ## 2. Namecheap: add the DNS records
 
-Namecheap → Domain List → jooop.me → **Advanced DNS**.
+Namecheap → Domain List → jooop.me → **Advanced DNS** → Host records → **Add new record**.
+Leave Mail Settings as they are (no MX record is needed). In **Host**, enter only the part before `.jooop.me`:
 
-1. Under **Mail Settings**, choose **Custom MX** (needed before Namecheap accepts MX records).
-   This turns off Namecheap email forwarding for jooop.me, if it was on.
-2. Add each record Resend shows. In **Host**, enter only the part before `.jooop.me`:
+| Type | Host | Value |
+|---|---|---|
+| TXT | `resend._domainkey` | the long `p=...` key (use Resend's copy button) |
+| CNAME | `rsend` | `rsend-euw1.forge.rmta.net` (copy from Resend) |
+| CNAME | `send` | `send.forge.rmta.net` (copy from Resend) |
+| TXT | `_dmarc` | `v=DMARC1; p=none;` |
 
-| Type | Host | Value | Priority |
-|---|---|---|---|
-| TXT | `resend._domainkey` | the long `p=...` value from Resend | |
-| MX | `send` | `feedback-smtp.eu-west-1.amazonses.com` (copy from Resend) | 10 |
-| TXT | `send` | `v=spf1 include:amazonses.com ~all` | |
-| TXT | `_dmarc` | `v=DMARC1; p=none;` | |
+Resend changed its records in late 2026 (CNAMEs instead of an MX + SPF TXT). Always copy what its domain page shows.
+The DMARC record is recommended; Gmail and Yahoo expect one. Start with `p=none`, tighten later.
 
-The DMARC record is not from Resend; Gmail and Yahoo expect one. Start with `p=none`, tighten later.
-
-3. In Resend press **Verify DNS records**. It usually turns green within minutes, up to a few hours.
+In Resend press **Verify DNS records**. It usually turns green within minutes, up to a few hours.
 
 ## 3. Resend: API key
 
