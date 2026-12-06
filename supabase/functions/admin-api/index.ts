@@ -9,7 +9,8 @@
 // POST { action: "confirm_deposit", deposit_id, ref? }  /  { action: "cancel_deposit", deposit_id }
 // POST { action: "mark_payout", payout_id, paid: true|false, ref?, reason? }   (tells the respondent)
 // POST { action: "processing", payout_ids: [...] }                  -> marks a batch as being paid
-// POST { action: "notify", survey_id }                              -> re-sends invitations
+// POST { action: "notify", survey_id }                              -> queues invitations for people not invited yet
+//                                                                       (new matches + earlier failures); never twice
 // POST { action: "close", survey_id }                               -> close + settle
 // POST { action: "verify_orderer", orderer_id, verified }
 // POST { action: "bot_status" }  /  { action: "connect_bot" }      -> webhook, commands, menu button
@@ -18,12 +19,12 @@
 import { config } from "../_shared/config.ts";
 import { db } from "../_shared/db.ts";
 import { cors, json } from "../_shared/http.ts";
-import { inviteToSurvey, notifyPayout } from "../_shared/notify.ts";
+import { notifyPayout, queueInvites } from "../_shared/notify.ts";
 import { botStatus, connectBot } from "../_shared/telegram_setup.ts";
 
 async function overview() {
   const q = async (p: PromiseLike<{ data: any; error: any }>) => { const { data, error } = await p; if (error) throw error; return data; };
-  const [stats, moderation, deposits, payouts, surveys, orderers, survStats, waitlist, publicStats] = await Promise.all([
+  const [stats, moderation, deposits, payouts, surveys, orderers, survStats, waitlist, publicStats, invites] = await Promise.all([
     q(db().rpc("admin_overview")),
     q(db().from("surveys").select("id,title,description,questions,targeting,target_completes,created_at,orderers(org_name),moderation_reviews(reviewer,verdict,flags,notes,created_at)")
       .eq("status", "pending_moderation").order("created_at")),
@@ -38,9 +39,14 @@ async function overview() {
     q(db().from("waitlist").select("id,created_at,updated_at,full_name,email,phone_e164,location,role,occupation,comment,lang,source,status,admin_notes")
       .order("created_at", { ascending: false }).limit(1000)),
     q(db().from("public_stats").select("*").eq("id", 1).single()),
+    q(db().rpc("invite_progress")),
   ]);
   const byId = new Map((survStats as any[]).map((s) => [s.survey_id, s]));
-  return { stats, moderation, deposits, payouts, orderers, waitlist, public_stats: publicStats, surveys: (surveys as any[]).map((s) => ({ ...s, stats: byId.get(s.id) ?? null })) };
+  const invById = new Map((invites as any[]).map((i) => [i.survey_id, i]));
+  return {
+    stats, moderation, deposits, payouts, orderers, waitlist, public_stats: publicStats,
+    surveys: (surveys as any[]).map((s) => ({ ...s, stats: byId.get(s.id) ?? null, invites: invById.get(s.id) ?? null })),
+  };
 }
 
 Deno.serve(async (req) => {
@@ -91,7 +97,7 @@ Deno.serve(async (req) => {
         await notifyPayout(b.payout_id).catch((e) => console.error(e));
         return json({ ok: true });
       case "notify":
-        return json({ sent: await inviteToSurvey(b.survey_id) });
+        return json({ queued: await queueInvites(b.survey_id) });
       case "close":
         return json(await rpc("close_survey", { p_survey: b.survey_id }));
       case "verify_orderer": {
