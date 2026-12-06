@@ -8,50 +8,28 @@
 <meta name="description" content="Jooop: verified, paid survey respondents in Kyrgyzstan. Pitch, respondent demo and orderer demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="icon" type="image/svg+xml" href="assets/brand/jooop-telegram-avatar.svg">
+<link rel="apple-touch-icon" href="assets/brand/jooop-telegram-avatar.png">
+<meta name="theme-color" content="#0B5D3B">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/brand.css">
 <style>
 /* Layout: sticky top bar with the main menu (About / Respondent / Orderer) and KY-RU-EN switch; each view renders into #root.
-   Motif: the tunduk (yurt crown) ring as Jooop's mark. Felt red accent, sun gold for highlights. */
-:root {
-  --bg: #f4f6f9; --surface: #ffffff; --surface-2: #eef1f6; --ink: #111a2b; --muted: #586379; --line: #dde2ea;
-  --accent: #c4122f; --accent-soft: #fbe7ea; --gold: #e7a300; --gold-soft: #fdf3d8;
-  --sky: #2160c4; --sky-soft: #e5eefb; --ok: #18865a; --ok-soft: #e2f4ec; --warn: #b26a00; --warn-soft: #fff1d6;
-  --band: #111a2b; --band-ink: #f4f6f9; --band-muted: #a9b3c6;
-  --tg: #2aabee; --tg-bg: #e7ebf0; --tg-bubble: #ffffff; --tg-me: #effdde;
-  --f-display: "Unbounded", "Segoe UI", system-ui, sans-serif;
-  --f-body: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-  --r: 14px; --maxw: 1120px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0d121c; --surface: #151c2a; --surface-2: #1b2435; --ink: #e9edf4; --muted: #9aa5ba; --line: #263044;
-    --accent: #ff4d63; --accent-soft: #3a1720; --gold: #ffc23d; --gold-soft: #33290e;
-    --sky: #6fa0ff; --sky-soft: #16264a; --ok: #3ccf8e; --ok-soft: #10301f; --warn: #f0a63a; --warn-soft: #33260c;
-    --band: #060a12; --band-ink: #e9edf4; --band-muted: #8f9ab0;
-    --tg: #5eb5f7; --tg-bg: #0e1621; --tg-bubble: #182533; --tg-me: #2b5278;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0d121c; --surface: #151c2a; --surface-2: #1b2435; --ink: #e9edf4; --muted: #9aa5ba; --line: #263044;
-  --accent: #ff4d63; --accent-soft: #3a1720; --gold: #ffc23d; --gold-soft: #33290e;
-  --sky: #6fa0ff; --sky-soft: #16264a; --ok: #3ccf8e; --ok-soft: #10301f; --warn: #f0a63a; --warn-soft: #33260c;
-  --band: #060a12; --band-ink: #e9edf4; --band-muted: #8f9ab0;
-  --tg: #5eb5f7; --tg-bg: #0e1621; --tg-bubble: #182533; --tg-me: #2b5278;
-  color-scheme: dark;
-}
+   Brand: Jooop Brand Book — Checked Answer wordmark, forest/signal greens, Inter. Tokens live in css/brand.css. */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--f-body); -webkit-font-smoothing: antialiased; }
-h1, h2, h3, h4 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1, h2, h3, h4 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; letter-spacing: -0.02em; }
+h1 { font-weight: 800; }
+h2 { font-weight: 700; color: var(--heading); }
+.hero h2, .road h2, .bal-card h2 { color: inherit; }
 h2 { font-size: clamp(1.5rem, 3.2vw, 2.3rem); font-weight: 700; }
 h3 { font-size: 1.05rem; font-weight: 700; }
 p { margin: 0; }
-a { color: var(--sky); }
+a { color: var(--accent); }
 button { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; border-radius: 6px; }
 .wrap { max-width: var(--maxw); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .eyebrow { font: 600 0.74rem/1.2 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
 .lede { font-size: 1.08rem; color: var(--muted); max-width: 64ch; }
@@ -67,36 +45,36 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .mainnav { display: flex; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 999px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
 .mainnav::-webkit-scrollbar { display: none; }
 .mainnav a { font: 700 0.86rem/1 var(--f-body); color: var(--muted); text-decoration: none; padding: 9px 14px; border-radius: 999px; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
-.mainnav a[aria-current="page"] { background: var(--ink); color: var(--bg); }
+.mainnav a[aria-current="page"] { background: var(--forest); color: #fff; }
 .toplinks { margin-left: auto; display: flex; gap: 12px; align-items: center; }
 .toplinks a:not(.btn) { color: var(--muted); font-weight: 700; font-size: 0.86rem; text-decoration: none; }
 .langsw { display: flex; gap: 2px; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); }
 .langsw button { border: 0; background: transparent; color: var(--muted); font: 600 0.78rem/1 var(--f-mono); padding: 7px 10px; border-radius: 999px; cursor: pointer; }
-.langsw button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.langsw button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 @media (max-width: 640px) { .toplinks a:not(.btn) { display: none; } .mainnav { order: 3; width: 100%; } .mainnav a { flex: 1; justify-content: center; padding: 9px 8px; font-size: 0.8rem; } }
 
 /* shared bits */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 0.92rem/1 var(--f-body); padding: 12px 18px; border-radius: 999px; border: 1.5px solid transparent; cursor: pointer; text-decoration: none; transition: transform .12s ease, background .15s; white-space: nowrap; }
 .btn:hover { transform: translateY(-1px); }
 .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-dark { background: var(--ink); color: var(--bg); }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-dark { background: var(--forest); color: #fff; }
 .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--ink); }
 .btn-sm { padding: 8px 12px; font-size: 0.82rem; }
 .pill { display: inline-flex; align-items: center; gap: 4px; font: 600 0.72rem/1 var(--f-mono); padding: 5px 8px; border-radius: 7px; background: var(--surface-2); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pill.ok { background: var(--ok-soft); color: var(--ok); }
 .pill.warn { background: var(--warn-soft); color: var(--warn); }
-.pill.bad { background: var(--accent-soft); color: var(--accent); }
-.pill.info { background: var(--sky-soft); color: var(--sky); }
+.pill.bad { background: var(--danger-soft); color: var(--danger); }
+.pill.info { background: var(--sky-soft); color: var(--sky-ink); }
 .chip { font: 600 0.82rem/1 var(--f-body); padding: 9px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
-.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--forest); color: #fff; border-color: var(--forest); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
 .seg button { border: 0; background: transparent; padding: 9px 12px; border-radius: 9px; font: 600 0.85rem/1 var(--f-body); color: var(--muted); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
 .bar { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
 .bar > div { height: 100%; background: var(--sky); border-radius: 999px; transition: width .4s ease; }
-.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 12px; font-weight: 600; font-size: .9rem; z-index: 50; max-width: calc(100% - 32px); box-shadow: 0 8px 30px rgb(0 0 0 / .25); }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--forest); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600; font-size: .9rem; z-index: 50; max-width: calc(100% - 32px); box-shadow: 0 8px 30px rgb(0 0 0 / .25); }
 .callout { padding: 14px 16px; border-radius: var(--r); background: var(--gold-soft); font-size: 0.93rem; display: grid; gap: 4px; }
 .callout b { font-weight: 700; }
 input[type=range] { width: 100%; accent-color: var(--accent); }
@@ -114,8 +92,7 @@ label.lab output { font-family: var(--f-mono); color: var(--accent); }
 <header class="topbar">
   <div class="wrap">
     <a class="brand" href="#about" aria-label="Jooop">
-      <svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="20" cy="20" r="7" fill="var(--gold)"/><path d="M6 14 L34 26 M6 26 L34 14 M10 9 L30 31 M10 31 L30 9" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
-      Jooop
+      <svg class="wordmark" viewBox="100 40 700 260" role="img" aria-label="Jooop"><g fill="none" stroke="var(--logo-ink)" stroke-width="26" stroke-linecap="round"><path d="M165 120 V245 Q165 285 125 285"/><circle cx="264" cy="170" r="42"/><circle cx="576" cy="170" r="42"/><path d="M677 120 V285"/><circle cx="728" cy="170" r="42"/></g><circle cx="165" cy="68" r="15" fill="var(--logo-ink)"/><circle cx="420" cy="165" r="73" fill="#16A34A"/><path d="M388 168 L412 192 L455 146" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
     <nav class="mainnav" aria-label="Main menu" id="mainnav">
       <a href="#about" data-view="about" data-i18n="nav.about">About</a>

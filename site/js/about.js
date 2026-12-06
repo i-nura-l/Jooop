@@ -204,7 +204,7 @@
   function render(root) {
     root.innerHTML = `
 <section class="hero">
-  <svg class="tunduk-bg" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="40"/><path d="M14 66 L186 134 M14 134 L186 66 M40 30 L160 170 M40 170 L160 30"/></g></svg>
+  <svg class="motif-bg" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="7"><circle cx="40" cy="100" r="26"/><circle cx="160" cy="100" r="26"/></g><circle cx="100" cy="100" r="42" fill="currentColor"/><path d="M80 101 L95 116 L122 87" fill="none" stroke="var(--band)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div class="wrap hero-grid">
     <div>
       <span class="eyebrow">${tx(C.heroEyebrow)}</span>

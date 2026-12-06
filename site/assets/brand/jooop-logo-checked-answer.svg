@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 40 700 260" role="img" aria-label="Jooop">
+  <g fill="none" stroke="#0B5D3B" stroke-width="26" stroke-linecap="round">
+    <path d="M165 120 V245 Q165 285 125 285"/>
+    <circle cx="264" cy="170" r="42"/>
+    <circle cx="576" cy="170" r="42"/>
+    <path d="M677 120 V285"/>
+    <circle cx="728" cy="170" r="42"/>
+  </g>
+  <circle cx="165" cy="68" r="15" fill="#0B5D3B"/>
+  <circle cx="420" cy="165" r="73" fill="#16A34A"/>
+  <path d="M388 168 L412 192 L455 146" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

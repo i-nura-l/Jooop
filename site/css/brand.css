@@ -1,0 +1,52 @@
+/* Jooop brand tokens — from the Jooop Brand Book (Dec 2026). Shared by the pitch page, /app, /cabinet and /admin.
+   Brand palette: Deep Forest Green #0B5D3B (primary), Signal Green #16A34A (verified/payout accent),
+   Mint Tint #A7F3D0 (accent on forest), Soft Sage #F4F9F6 (light surface), Pine Charcoal #122119 (text),
+   Warm Amber #D97706 (reward accent, sparingly). Typeface: Inter (full Cyrillic incl. Kyrgyz Ө Ү Ң).
+   Where the brand colour fails WCAG AA as small text on white, a darker step of the same hue is used for text. */
+:root {
+  --forest: #0B5D3B; --signal: #16A34A; --mint: #A7F3D0; --sage: #F4F9F6; --pine: #122119; --amber: #D97706;
+  --bg: #F4F9F6; --surface: #FFFFFF; --surface-2: #EAF3EE; --ink: #122119; --muted: #4D6157; --line: #D6E4DB;
+  --accent: #0B5D3B; --on-accent: #FFFFFF; --accent-soft: #E1F0E7;
+  --gold: #B45309; --gold-soft: #FEF3E2;
+  --sky: #16A34A; --sky-ink: #15803D; --sky-soft: #DCF5E5;
+  --ok: #15803D; --ok-soft: #DCF5E5; --warn: #B45309; --warn-soft: #FEF3E2;
+  --danger: #B42318; --danger-soft: #FDECEA;
+  --band: #0B5D3B; --band-ink: #FFFFFF; --band-muted: #CDEBDD; --band-accent: #A7F3D0;
+  --logo-ink: #0B5D3B; --heading: #0B5D3B;
+  --tg: #2aabee; --tg-bg: #e7ebf0; --tg-bubble: #ffffff; --tg-me: #effdde;
+  --f-display: "Inter", "Noto Sans", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Noto Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "Inter", "Noto Sans", "Segoe UI", system-ui, sans-serif;
+  --r: 14px; --maxw: 1120px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #08130E; --surface: #0F2119; --surface-2: #153024; --ink: #E6F2EB; --muted: #9BB5A6; --line: #224034;
+    --accent: #A7F3D0; --on-accent: #0B3D27; --accent-soft: #163D2C;
+    --gold: #F59E0B; --gold-soft: #3A2A0E;
+    --sky: #4ADE80; --sky-ink: #4ADE80; --sky-soft: #12351F;
+    --ok: #4ADE80; --ok-soft: #12351F; --warn: #F59E0B; --warn-soft: #3A2A0E;
+    --danger: #F97066; --danger-soft: #3D1714;
+    --band: #0B5D3B; --band-ink: #FFFFFF; --band-muted: #CDEBDD; --band-accent: #A7F3D0;
+    --logo-ink: #FFFFFF; --heading: #E6F2EB;
+    --tg: #5eb5f7; --tg-bg: #0e1621; --tg-bubble: #182533; --tg-me: #2b5278;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #08130E; --surface: #0F2119; --surface-2: #153024; --ink: #E6F2EB; --muted: #9BB5A6; --line: #224034;
+  --accent: #A7F3D0; --on-accent: #0B3D27; --accent-soft: #163D2C;
+  --gold: #F59E0B; --gold-soft: #3A2A0E;
+  --sky: #4ADE80; --sky-ink: #4ADE80; --sky-soft: #12351F;
+  --ok: #4ADE80; --ok-soft: #12351F; --warn: #F59E0B; --warn-soft: #3A2A0E;
+  --danger: #F97066; --danger-soft: #3D1714;
+  --band: #0B5D3B; --band-ink: #FFFFFF; --band-muted: #CDEBDD; --band-accent: #A7F3D0;
+  --logo-ink: #FFFFFF; --heading: #E6F2EB;
+  --tg: #5eb5f7; --tg-bg: #0e1621; --tg-bubble: #182533; --tg-me: #2b5278;
+  color-scheme: dark;
+}
+.mono { font-variant-numeric: tabular-nums; }
+/* Primary wordmark "Checked Answer": letters follow --logo-ink, the centre circle is always Signal Green.
+   36px tall = 97px wide, just over the brand book minimum of 96px on screen. */
+.wordmark { display: block; height: 36px; width: auto; flex-shrink: 0; }
+[hidden] { display: none !important; }
