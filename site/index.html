@@ -3,21 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jooop</title>
+<title>Jooop · Verified paid survey respondents in Kyrgyzstan</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Jooop: verified, paid survey respondents in Kyrgyzstan. Pitch, respondent demo and orderer demo.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="description" content="Jooop pays real, phone-verified people in Kyrgyzstan to answer surveys and gives researchers, NGOs and brands a verified sample by Friday. Kyrgyz, Russian, English.">
+<link rel="canonical" href="https://jooop.me/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jooop">
+<meta property="og:url" content="https://jooop.me/">
+<meta property="og:title" content="Jooop · The right 300 people, verified, by Friday">
+<meta property="og:description" content="Paid survey panel in Kyrgyzstan: respondents verified by phone through Telegram, paid to their wallet. Researchers get answers they can trust.">
+<meta property="og:image" content="https://jooop.me/assets/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jooop logo with the line: the right 300 people, verified, by Friday">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="ky_KG">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="assets/brand/jooop-telegram-avatar.svg">
 <link rel="apple-touch-icon" href="assets/brand/jooop-telegram-avatar.png">
 <meta name="theme-color" content="#0B5D3B">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://bmbcfbnqsssowtukzhkp.supabase.co" crossorigin>
+<!-- Inter loads without blocking the first paint; system fonts show until it arrives. -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="css/brand.css">
 <style>
 /* Layout: sticky top bar with the main menu (About / Respondent / Orderer) and KY-RU-EN switch; each view renders into #root.
    Brand: Jooop Brand Book — Checked Answer wordmark, forest/signal greens, Inter. Tokens live in css/brand.css. */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; } /* the sticky header never covers a section we scroll to */
+@media (max-width: 640px) { html { scroll-padding-top: 8px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--f-body); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; letter-spacing: -0.02em; }
@@ -51,7 +70,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .langsw { display: flex; gap: 2px; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); }
 .langsw button { border: 0; background: transparent; color: var(--muted); font: 600 0.78rem/1 var(--f-mono); padding: 7px 10px; border-radius: 999px; cursor: pointer; }
 .langsw button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-@media (max-width: 640px) { .toplinks a:not(.btn) { display: none; } .mainnav { order: 3; width: 100%; } .mainnav a { flex: 1; justify-content: center; padding: 9px 8px; font-size: 0.8rem; } }
+/* Phones: the header is three rows tall, so it scrolls away instead of covering a quarter of the screen. */
+@media (max-width: 640px) { .topbar { position: relative; top: 0; } .toplinks a:not(.btn) { display: none; } .mainnav { order: 3; width: 100%; } .mainnav a { flex: 1; justify-content: center; padding: 9px 8px; font-size: 0.8rem; } }
 
 /* shared bits */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 0.92rem/1 var(--f-body); padding: 12px 18px; border-radius: 999px; border: 1.5px solid transparent; cursor: pointer; text-decoration: none; transition: transform .12s ease, background .15s; white-space: nowrap; }
@@ -85,6 +105,12 @@ label.lab output { font-family: var(--f-mono); color: var(--accent); }
 .footer { padding-block: 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
 .footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 #root:focus { outline: none; }
+/* Reserve space so the footer doesn't jump down when the view renders (was CLS 0.2). */
+#root { display: block; min-height: 100vh; min-height: 100svh; }
+.mainnav .short, .toplinks .short { display: none; }
+@media (max-width: 640px) { .mainnav .long, .toplinks .long { display: none; } .mainnav .short, .toplinks .short { display: inline; } .toplinks a.surveys-link { display: inline-flex; padding: 10px 4px; } }
+.langsw button { min-width: 36px; min-height: 30px; }
+.noscript { padding: 24px 16px; text-align: center; }
 </style>
 <link rel="stylesheet" href="css/views.css">
 </head>
@@ -95,11 +121,11 @@ label.lab output { font-family: var(--f-mono); color: var(--accent); }
       <svg class="wordmark" viewBox="100 40 700 260" role="img" aria-label="Jooop"><g fill="none" stroke="var(--logo-ink)" stroke-width="26" stroke-linecap="round"><path d="M165 120 V245 Q165 285 125 285"/><circle cx="264" cy="170" r="42"/><circle cx="576" cy="170" r="42"/><path d="M677 120 V285"/><circle cx="728" cy="170" r="42"/></g><circle cx="165" cy="68" r="15" fill="var(--logo-ink)"/><circle cx="420" cy="165" r="73" fill="#16A34A"/><path d="M388 168 L412 192 L455 146" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
     <nav class="mainnav" aria-label="Main menu" id="mainnav">
-      <a href="#about" data-view="about" data-i18n="nav.about">About</a>
-      <a href="#respondent" data-view="respondent" data-i18n="nav.respondent">Respondent demo</a>
-      <a href="#orderer" data-view="orderer" data-i18n="nav.orderer">Orderer demo</a>
+      <a href="#about" data-view="about"><span class="long" data-i18n="nav.about">About</span><span class="short" data-i18n="nav.aboutShort">About</span></a>
+      <a href="#respondent" data-view="respondent"><span class="long" data-i18n="nav.respondent">Respondent demo</span><span class="short" data-i18n="nav.respondentShort">Respondent</span></a>
+      <a href="#orderer" data-view="orderer"><span class="long" data-i18n="nav.orderer">Orderer demo</span><span class="short" data-i18n="nav.ordererShort">Orderer</span></a>
     </nav>
-    <div class="toplinks"><a href="app/" data-i18n="nav.surveys">Surveys</a><a href="cabinet/" class="btn btn-dark btn-sm" data-i18n="nav.cabinet">Orderer sign-in</a></div>
+    <div class="toplinks"><a href="app/" class="surveys-link" data-i18n="nav.surveys">Surveys</a><a href="cabinet/" class="btn btn-dark btn-sm"><span class="long" data-i18n="nav.cabinet">Orderer sign-in</span><span class="short" data-i18n="nav.cabinetShort">Sign in</span></a></div>
     <div class="langsw" role="group" aria-label="Language" id="langsw">
       <button type="button" data-lang="ky" aria-pressed="false">KG</button>
       <button type="button" data-lang="ru" aria-pressed="true">RU</button>
@@ -107,15 +133,15 @@ label.lab output { font-family: var(--f-mono); color: var(--accent); }
     </div>
   </div>
 </header>
-<main id="root" tabindex="-1"></main>
+<main id="root" tabindex="-1"><noscript><p class="noscript">Jooop needs JavaScript for the interactive pitch. Jooop pays phone-verified people in Kyrgyzstan to answer surveys and sells researchers a verified sample. Contact: open the Jooop bot in Telegram.</p></noscript></main>
 <footer class="footer"><div class="wrap"><span>Jooop · Bishkek</span><span data-i18n="footer.note">Figures marked as estimates are planning assumptions.</span></div></footer>
 
-<script src="js/core.js"></script>
-<script src="app/config.js"></script>
-<script src="js/join.js"></script>
-<script src="js/about.js"></script>
-<script src="js/respondent.js"></script>
-<script src="js/orderer.js"></script>
-<script src="js/main.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="app/config.js"></script>
+<script defer src="js/join.js"></script>
+<script defer src="js/about.js"></script>
+<script defer src="js/respondent.js"></script>
+<script defer src="js/orderer.js"></script>
+<script defer src="js/main.js"></script>
 </body>
 </html>

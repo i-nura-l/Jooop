@@ -278,9 +278,9 @@
     root.innerHTML = `<section class="sec demo"><div class="wrap demo-grid">
       <div class="demo-side">
         <span class="eyebrow">${tx(C.eyebrow)}</span>
-        <h2>${tx(C.title)}</h2>
+        <h1 class="demo-h1">${tx(C.title)}</h1>
         <p class="lede">${tx(C.lede)}</p>
-        <div class="explain"><span class="k">${tx(C.nowSeeing)}</span><p id="explain">${tx(C.explain[screenKey()])}</p></div>
+        <div class="explain"><span class="k">${tx(C.nowSeeing)}</span><p id="explain" aria-live="polite">${tx(C.explain[screenKey()])}</p></div>
         <div class="explain alt"><span class="k">${tx(C.ordererSees)}</span><p id="ordSees">${ordererView()}</p></div>
         <div class="hero-cta"><button type="button" class="btn btn-ghost btn-sm" data-restart="1">${tx(C.restart)}</button>${st.stage === "chat" ? `<button type="button" class="btn btn-dark btn-sm" data-skip="1">${tx(C.skip)}</button>` : ""}</div>
         <span class="pill warn">${t("demoBadge")}</span>

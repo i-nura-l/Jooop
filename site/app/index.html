@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jooop Surveys</title>
+<title>Jooop · Paid surveys in Kyrgyzstan</title>
+<meta name="description" content="Paid surveys in Kyrgyzstan. Answer in Telegram and get paid to the wallet linked to your phone: MBank, O!Dengi, Optima.">
+<link rel="canonical" href="https://jooop.me/app/">
+<meta property="og:title" content="Jooop · Paid surveys in Kyrgyzstan">
+<meta property="og:description" content="Answer surveys in Telegram and get paid to the wallet linked to your phone.">
+<meta property="og:image" content="https://jooop.me/assets/brand/og-image.png">
+<meta property="og:url" content="https://jooop.me/app/">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,7 +80,9 @@ textarea { min-height: 110px; resize: vertical; }
 .done .big { font: 800 2rem/1 var(--f-display); color: var(--ok); }
 .err { color: var(--danger); font-size: 0.88rem; }
 footer { color: var(--muted); font-size: 0.8rem; text-align: center; }
-footer a { color: var(--muted); }
+footer a { color: var(--muted); display: inline-block; padding: 8px 2px; }
+#view:focus { outline: none; }
+.langs button { min-width: 34px; min-height: 28px; }
 </style>
 </head>
 <body>
@@ -83,12 +92,12 @@ footer a { color: var(--muted); }
       <svg class="wordmark" viewBox="100 40 700 260" role="img" aria-label="Jooop"><g fill="none" stroke="var(--logo-ink)" stroke-width="26" stroke-linecap="round"><path d="M165 120 V245 Q165 285 125 285"/><circle cx="264" cy="170" r="42"/><circle cx="576" cy="170" r="42"/><path d="M677 120 V285"/><circle cx="728" cy="170" r="42"/></g><circle cx="165" cy="68" r="15" fill="var(--logo-ink)"/><circle cx="420" cy="165" r="73" fill="#16A34A"/><path d="M388 168 L412 192 L455 146" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
     <div class="langs" role="group" aria-label="Language">
-      <button type="button" data-l="ky" aria-pressed="false">KY</button>
+      <button type="button" data-l="ky" aria-pressed="false">KG</button>
       <button type="button" data-l="ru" aria-pressed="false">RU</button>
       <button type="button" data-l="en" aria-pressed="true">EN</button>
     </div>
   </header>
-  <div id="view"></div>
+  <main id="view" tabindex="-1"></main>
   <footer><span id="modeNote"></span> · <a href="../index.html">About Jooop</a></footer>
 </div>
 
@@ -102,9 +111,9 @@ footer a { color: var(--muted); }
 
   /* ---------- UI strings ---------- */
   const S = {
-    en: { title: "Surveys", sub: "Paid surveys in Kyrgyzstan. Rewards go to the wallet linked to your phone.", search: "Search surveys", any: "Any length", short: "Up to 5 min", mid: "Up to 10 min", sortReward: "Highest reward", sortTime: "Shortest", min: "min", som: "som", left: "spots left", take: "Answer", openTg: "Answer in Telegram", preview: "Try a preview", demo: "<b>Demo mode.</b> Sample surveys, nothing is saved. Connect Supabase in config.js to show real ones.", liveWeb: "<b>Want to answer?</b> Open Jooop in Telegram and share your phone number so we can pay you.", none: "No surveys match. Try another filter.", balance: "Balance", pending: "Pending", paid: "Paid out", back: "Back", next: "Next", submit: "Submit", required: "Please answer this question.", thanks: "Thank you!", accepted: "Your answers were accepted. The reward is on your balance.", submitted: "Your answers were received and will be checked before payout.", previewDone: "That was a preview. In the real survey, your reward would now be added to your balance.", toList: "Back to surveys", fixed: "Paid per answer", best: "Bonus for best answers", random: "Prize draw", q: "Question", of: "of", low: "Not at all", high: "Very", type: "Type your answer", mode_demo: "Demo data", mode_live: "Live", mode_tg: "Telegram", notReg: "Open the Jooop bot and share your phone number first.", err: "Something went wrong. Please try again." },
-    ru: { title: "Опросы", sub: "Платные опросы в Кыргызстане. Вознаграждение приходит на кошелёк, привязанный к вашему номеру.", search: "Поиск опросов", any: "Любая длина", short: "До 5 мин", mid: "До 10 мин", sortReward: "Больше оплата", sortTime: "Короче", min: "мин", som: "сом", left: "мест осталось", take: "Пройти", openTg: "Пройти в Telegram", preview: "Посмотреть пример", demo: "<b>Демо-режим.</b> Примеры опросов, ничего не сохраняется. Подключите Supabase в config.js.", liveWeb: "<b>Хотите пройти?</b> Откройте Jooop в Telegram и поделитесь номером, чтобы мы могли вам заплатить.", none: "Ничего не найдено. Попробуйте другой фильтр.", balance: "Баланс", pending: "На проверке", paid: "Выплачено", back: "Назад", next: "Далее", submit: "Отправить", required: "Ответьте, пожалуйста, на вопрос.", thanks: "Спасибо!", accepted: "Ответы приняты. Вознаграждение на вашем балансе.", submitted: "Ответы получены и будут проверены перед выплатой.", previewDone: "Это был пример. В настоящем опросе вознаграждение пришло бы на баланс.", toList: "К опросам", fixed: "Оплата за ответ", best: "Бонус лучшим", random: "Розыгрыш", q: "Вопрос", of: "из", low: "Совсем нет", high: "Очень", type: "Ваш ответ", mode_demo: "Демо", mode_live: "Онлайн", mode_tg: "Telegram", notReg: "Сначала откройте бота Jooop и поделитесь номером.", err: "Что-то пошло не так. Попробуйте ещё раз." },
-    ky: { title: "Сурамжылоолор", sub: "Кыргызстандагы акы төлөнүүчү сурамжылоолор. Сыйлык номериңизге байланган капчыкка келет.", search: "Сурамжылоо издөө", any: "Каалаган узундук", short: "5 мүн. чейин", mid: "10 мүн. чейин", sortReward: "Көбүрөөк төлөм", sortTime: "Кыскасы", min: "мүн", som: "сом", left: "орун калды", take: "Жооп берүү", openTg: "Telegram'да жооп берүү", preview: "Мисалды көрүү", demo: "<b>Демо режим.</b> Мисал сурамжылоолор, эч нерсе сакталбайт. config.js'те Supabase туташтырыңыз.", liveWeb: "<b>Жооп бергиңиз келеби?</b> Jooop'ту Telegram'да ачып, номериңиз менен бөлүшүңүз.", none: "Эч нерсе табылган жок. Башка чыпка тандаңыз.", balance: "Баланс", pending: "Текшерүүдө", paid: "Төлөндү", back: "Артка", next: "Кийинки", submit: "Жөнөтүү", required: "Сураныч, суроого жооп бериңиз.", thanks: "Рахмат!", accepted: "Жоопторуңуз кабыл алынды. Сыйлык балансыңызда.", submitted: "Жоопторуңуз алынды, төлөөдөн мурун текшерилет.", previewDone: "Бул мисал болчу. Чыныгы сурамжылоодо сыйлык балансыңызга түшмөк.", toList: "Сурамжылоолорго", fixed: "Жооп үчүн төлөм", best: "Мыктыларга бонус", random: "Утуш", q: "Суроо", of: "/", low: "Такыр жок", high: "Абдан", type: "Жообуңуз", mode_demo: "Демо", mode_live: "Онлайн", mode_tg: "Telegram", notReg: "Адегенде Jooop ботун ачып, номериңиз менен бөлүшүңүз.", err: "Бир нерсе туура эмес болду. Кайра аракет кылыңыз.", wallet: "Wallet and history", withdraw: "Withdraw {a} som to {p}", minPay: "You can withdraw from {m} som.", wallets: "Wallet", history: "History", noHistory: "Nothing yet.", wRequested: "Withdrawal requested. Payouts go out in batches, usually within 1–3 working days.", st_accepted: "accepted", st_submitted: "under review", st_rejected: "rejected", st_expired: "expired", st_requested: "requested", st_processing: "sending", st_paid: "paid", st_failed: "failed", st_cancelled: "cancelled", wallet: "Кошелёк и история", withdraw: "Вывести {a} сом на {p}", minPay: "Вывод от {m} сом.", wallets: "Кошелёк", history: "История", noHistory: "Пока пусто.", wRequested: "Заявка на вывод принята. Выплаты уходят пакетами, обычно за 1–3 рабочих дня.", st_accepted: "принят", st_submitted: "на проверке", st_rejected: "отклонён", st_expired: "истёк", st_requested: "заявка", st_processing: "отправляется", st_paid: "выплачено", st_failed: "не прошла", st_cancelled: "отменена", wallet: "Капчык жана тарых", withdraw: "{a} сомду {p} номерине чыгаруу", minPay: "{m} сомдон баштап чыгарууга болот.", wallets: "Капчык", history: "Тарых", noHistory: "Азырынча бош.", wRequested: "Чыгаруу арызы кабыл алынды. Төлөмдөр адатта 1–3 иш күнүндө жөнөтүлөт.", st_accepted: "кабыл алынды", st_submitted: "текшерүүдө", st_rejected: "четке кагылды", st_expired: "мөөнөтү өттү", st_requested: "арыз", st_processing: "жөнөтүлүүдө", st_paid: "төлөндү", st_failed: "өткөн жок", st_cancelled: "жокко чыгарылды" }
+    en: { title: "Surveys", sub: "Paid surveys in Kyrgyzstan. Rewards go to the wallet linked to your phone.", search: "Search surveys", any: "Any length", short: "Up to 5 min", mid: "Up to 10 min", sortReward: "Highest reward", sortTime: "Shortest", min: "min", som: "som", left: "spots left", take: "Answer", openTg: "Answer in Telegram", preview: "Try a preview", offline: "<b>Can't reach the server right now.</b> Showing sample surveys; nothing is saved. Refresh the page in a minute.", demo: "<b>Demo mode.</b> Sample surveys, nothing is saved. Connect Supabase in config.js to show real ones.", liveWeb: "<b>Want to answer?</b> Open Jooop in Telegram and share your phone number so we can pay you.", none: "No surveys match. Try another filter.", balance: "Balance", pending: "Pending", paid: "Paid out", back: "Back", next: "Next", submit: "Submit", required: "Please answer this question.", thanks: "Thank you!", accepted: "Your answers were accepted. The reward is on your balance.", submitted: "Your answers were received and will be checked before payout.", previewDone: "That was a preview. In the real survey, your reward would now be added to your balance.", toList: "Back to surveys", fixed: "Paid per answer", best: "Bonus for best answers", random: "Prize draw", q: "Question", of: "of", low: "Not at all", high: "Very", type: "Type your answer", mode_demo: "Demo data", mode_live: "Live", mode_tg: "Telegram", notReg: "Open the Jooop bot and share your phone number first.", err: "Something went wrong. Please try again." },
+    ru: { title: "Опросы", sub: "Платные опросы в Кыргызстане. Вознаграждение приходит на кошелёк, привязанный к вашему номеру.", search: "Поиск опросов", any: "Любая длина", short: "До 5 мин", mid: "До 10 мин", sortReward: "Больше оплата", sortTime: "Короче", min: "мин", som: "сом", left: "мест осталось", take: "Пройти", openTg: "Пройти в Telegram", preview: "Посмотреть пример", offline: "<b>Сервер сейчас недоступен.</b> Показываем примеры опросов, ничего не сохраняется. Обновите страницу через минуту.", demo: "<b>Демо-режим.</b> Примеры опросов, ничего не сохраняется. Подключите Supabase в config.js.", liveWeb: "<b>Хотите пройти?</b> Откройте Jooop в Telegram и поделитесь номером, чтобы мы могли вам заплатить.", none: "Ничего не найдено. Попробуйте другой фильтр.", balance: "Баланс", pending: "На проверке", paid: "Выплачено", back: "Назад", next: "Далее", submit: "Отправить", required: "Ответьте, пожалуйста, на вопрос.", thanks: "Спасибо!", accepted: "Ответы приняты. Вознаграждение на вашем балансе.", submitted: "Ответы получены и будут проверены перед выплатой.", previewDone: "Это был пример. В настоящем опросе вознаграждение пришло бы на баланс.", toList: "К опросам", fixed: "Оплата за ответ", best: "Бонус лучшим", random: "Розыгрыш", q: "Вопрос", of: "из", low: "Совсем нет", high: "Очень", type: "Ваш ответ", mode_demo: "Демо", mode_live: "Онлайн", mode_tg: "Telegram", notReg: "Сначала откройте бота Jooop и поделитесь номером.", err: "Что-то пошло не так. Попробуйте ещё раз." },
+    ky: { title: "Сурамжылоолор", sub: "Кыргызстандагы акы төлөнүүчү сурамжылоолор. Сыйлык номериңизге байланган капчыкка келет.", search: "Сурамжылоо издөө", any: "Каалаган узундук", short: "5 мүн. чейин", mid: "10 мүн. чейин", sortReward: "Көбүрөөк төлөм", sortTime: "Кыскасы", min: "мүн", som: "сом", left: "орун калды", take: "Жооп берүү", openTg: "Telegram'да жооп берүү", preview: "Мисалды көрүү", offline: "<b>Сервер азыр жеткиликсиз.</b> Мисал сурамжылоолор көрсөтүлүүдө, эч нерсе сакталбайт. Бир мүнөттөн кийин баракчаны жаңыртыңыз.", demo: "<b>Демо режим.</b> Мисал сурамжылоолор, эч нерсе сакталбайт. config.js'те Supabase туташтырыңыз.", liveWeb: "<b>Жооп бергиңиз келеби?</b> Jooop'ту Telegram'да ачып, номериңиз менен бөлүшүңүз.", none: "Эч нерсе табылган жок. Башка чыпка тандаңыз.", balance: "Баланс", pending: "Текшерүүдө", paid: "Төлөндү", back: "Артка", next: "Кийинки", submit: "Жөнөтүү", required: "Сураныч, суроого жооп бериңиз.", thanks: "Рахмат!", accepted: "Жоопторуңуз кабыл алынды. Сыйлык балансыңызда.", submitted: "Жоопторуңуз алынды, төлөөдөн мурун текшерилет.", previewDone: "Бул мисал болчу. Чыныгы сурамжылоодо сыйлык балансыңызга түшмөк.", toList: "Сурамжылоолорго", fixed: "Жооп үчүн төлөм", best: "Мыктыларга бонус", random: "Утуш", q: "Суроо", of: "/", low: "Такыр жок", high: "Абдан", type: "Жообуңуз", mode_demo: "Демо", mode_live: "Онлайн", mode_tg: "Telegram", notReg: "Адегенде Jooop ботун ачып, номериңиз менен бөлүшүңүз.", err: "Бир нерсе туура эмес болду. Кайра аракет кылыңыз.", wallet: "Wallet and history", withdraw: "Withdraw {a} som to {p}", minPay: "You can withdraw from {m} som.", wallets: "Wallet", history: "History", noHistory: "Nothing yet.", wRequested: "Withdrawal requested. Payouts go out in batches, usually within 1–3 working days.", st_accepted: "accepted", st_submitted: "under review", st_rejected: "rejected", st_expired: "expired", st_requested: "requested", st_processing: "sending", st_paid: "paid", st_failed: "failed", st_cancelled: "cancelled", wallet: "Кошелёк и история", withdraw: "Вывести {a} сом на {p}", minPay: "Вывод от {m} сом.", wallets: "Кошелёк", history: "История", noHistory: "Пока пусто.", wRequested: "Заявка на вывод принята. Выплаты уходят пакетами, обычно за 1–3 рабочих дня.", st_accepted: "принят", st_submitted: "на проверке", st_rejected: "отклонён", st_expired: "истёк", st_requested: "заявка", st_processing: "отправляется", st_paid: "выплачено", st_failed: "не прошла", st_cancelled: "отменена", wallet: "Капчык жана тарых", withdraw: "{a} сомду {p} номерине чыгаруу", minPay: "{m} сомдон баштап чыгарууга болот.", wallets: "Капчык", history: "Тарых", noHistory: "Азырынча бош.", wRequested: "Чыгаруу арызы кабыл алынды. Төлөмдөр адатта 1–3 иш күнүндө жөнөтүлөт.", st_accepted: "кабыл алынды", st_submitted: "текшерүүдө", st_rejected: "четке кагылды", st_expired: "мөөнөтү өттү", st_requested: "арыз", st_processing: "жөнөтүлүүдө", st_paid: "төлөндү", st_failed: "өткөн жок", st_cancelled: "жокко чыгарылды" }
   };
   let lang = "en";
   try { lang = localStorage.getItem("jooop.lang") || (navigator.language || "").slice(0, 2); } catch (e) {}
@@ -173,6 +182,7 @@ footer a { color: var(--muted); }
   /* ---------- list view ---------- */
   function renderList() {
     current.render = renderList;
+    if (TG) TG.BackButton.hide();
     document.getElementById("modeNote").textContent = s("mode_" + st.mode);
     let items = st.surveys.filter(x => {
       const hay = (tx(x.title) + " " + tx(x.description || "") + " " + (x.audience || "")).toLowerCase();
@@ -182,7 +192,7 @@ footer a { color: var(--muted); }
       return true;
     });
     items.sort((a, b) => st.sort === "reward" ? b.reward_som - a.reward_som : a.est_minutes - b.est_minutes);
-    const banner = st.mode === "demo" ? s("demo") : st.mode === "live" ? s("liveWeb") : "";
+    const banner = st.mode === "demo" ? s(st.offline ? "offline" : "demo") : st.mode === "live" ? s("liveWeb") : "";
     const w = st.wallet;
     view.innerHTML = `
       <div style="display:grid;gap:6px"><h1 style="font:800 1.5rem/1.15 var(--f-display)">${s("title")}</h1><p style="color:var(--muted)">${s("sub")}</p></div>
@@ -221,7 +231,7 @@ footer a { color: var(--muted); }
       <h2 style="font:700 1rem/1.3 var(--f-body);margin-top:6px">${s("history")}</h2>
       <div class="list">${(d.history || []).length ? d.history.map(h => `<div class="card" style="padding:12px 14px;gap:4px"><div class="card-foot"><b>${esc(h.kind === "payout" ? s("wallets") + " → " + h.title : h.title)}</b><span class="pill ${Number(h.amount) > 0 ? "reward" : ""}">${Number(h.amount) > 0 ? "+" : ""}${Math.round(h.amount)} ${s("som")}</span></div><span class="spots">${new Date(h.at).toLocaleDateString()} · ${esc(s("st_" + h.status) || h.status)}</span></div>`).join("") : `<div class="empty">${s("noHistory")}</div>`}</div>
       <button type="button" class="btn btn-ghost" id="back">${s("back")}</button></div>`;
-    document.getElementById("back").onclick = () => { if (TG) TG.BackButton.hide(); load().then(renderList); };
+    document.getElementById("back").onclick = () => { if (TG) TG.BackButton.hide(); backToList(); };
     const wd = document.getElementById("wd");
     if (wd) wd.onclick = async () => {
       wd.disabled = true;
@@ -244,6 +254,9 @@ footer a { color: var(--muted); }
     </article>`;
   }
 
+  /** Reload the list; on a network error show the error card instead of leaving a dead screen. */
+  function backToList() { return load().then(renderList, () => showError(s("err"))); }
+
   /* ---------- survey runner ---------- */
   async function openSurvey(id) {
     let survey, responseId = null;
@@ -263,17 +276,20 @@ footer a { color: var(--muted); }
   function run(survey, responseId) {
     const qs = survey.questions || [];
     const answers = {};
-    let i = 0, error = "";
+    let i = 0, error = "", submitting = false;
+    let lastI = -1;
     function render() {
       current.render = render;
+      const moved = lastI !== -1 && lastI !== i; lastI = i;
       const q = qs[i];
       const pct = Math.round(i / qs.length * 100);
       view.innerHTML = `<div class="runner">
         <div style="display:grid;gap:8px"><span class="k">${esc(tx(survey.title))}</span><div class="progress" aria-hidden="true"><div style="width:${pct}%"></div></div><span class="k">${s("q")} ${i + 1} ${s("of")} ${qs.length}</span></div>
-        <form class="q" id="qf" novalidate><h2 id="qt">${esc(tx(q.text))}</h2>${field(q)}${error ? `<p class="err" role="alert">${error}</p>` : ""}</form>
+        <form class="q" id="qf" novalidate><h2 id="qt" tabindex="-1">${esc(tx(q.text))}</h2>${field(q)}${error ? `<p class="err" role="alert">${error}</p>` : ""}</form>
         <div class="nav-row"><button type="button" class="btn btn-ghost" id="back">${s("back")}</button><button type="button" class="btn btn-primary" id="next">${i === qs.length - 1 ? s("submit") : s("next")}</button></div>
       </div>`;
       restore(q);
+      if (moved) document.getElementById("qt").focus();
       document.getElementById("back").onclick = () => { error = ""; if (i === 0) { renderList(); } else { collect(q); i--; render(); } };
       document.getElementById("next").onclick = next;
       document.getElementById("qf").addEventListener("submit", e => { e.preventDefault(); next(); });
@@ -317,8 +333,12 @@ footer a { color: var(--muted); }
       if (i < qs.length - 1) { i++; return render(); }
       let status = "preview";
       if (responseId) {
+        // A double tap on "Submit" must not send the answers twice.
+        if (submitting) return;
+        submitting = true;
+        view.querySelectorAll(".nav-row button").forEach((b) => (b.disabled = true));
         try { status = (await api("submit", { response_id: responseId, answers })).status; }
-        catch (e) { error = s("err"); return render(); }
+        catch (e) { submitting = false; error = s("err"); return render(); }
       }
       done(status, survey);
     }
@@ -330,7 +350,7 @@ footer a { color: var(--muted); }
     if (TG) TG.BackButton.hide();
     const msg = status === "accepted" ? s("accepted") : status === "submitted" ? s("submitted") : s("previewDone");
     view.innerHTML = `<div class="done"><span class="big">${s("thanks")}</span>${survey.reward_som ? `<span class="pill reward">+${Math.round(survey.reward_som)} ${s("som")}</span>` : ""}<p>${msg}</p><button type="button" class="btn btn-primary" id="toList">${s("toList")}</button></div>`;
-    document.getElementById("toList").onclick = () => load().then(renderList);
+    document.getElementById("toList").onclick = backToList;
   }
   function showError(msg) { view.innerHTML = `<div class="done"><p class="err">${esc(msg)}</p><button type="button" class="btn btn-ghost" id="toList">${s("toList")}</button></div>`; document.getElementById("toList").onclick = renderList; }
 
@@ -369,13 +389,17 @@ footer a { color: var(--muted); }
     TG = LIVE ? await loadTelegram() : null;
     if (TG) {
       TG.ready(); TG.expand();
+      // Follow Telegram's own light/dark setting (the phone's system setting may differ from Telegram's).
+      const theme = () => { document.documentElement.dataset.theme = TG.colorScheme === "dark" ? "dark" : "light";
+        try { const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(); TG.setHeaderColor(bg); TG.setBackgroundColor(bg); } catch (e) {} };
+      theme(); if (TG.onEvent) TG.onEvent("themeChanged", theme);
       TG.BackButton.onClick(() => { const b = document.getElementById("back") || document.getElementById("toList"); if (b) b.click(); });
       st.mode = "tg";
     } else st.mode = LIVE ? "live" : "demo";
     try { await load(); }
     catch (e) {
       if (e.code === "not_registered") return showError(s("notReg"));
-      st.mode = "demo"; st.surveys = DEMO;
+      st.mode = "demo"; st.surveys = DEMO; st.offline = LIVE; // the backend is configured but didn't answer
     }
     renderList();
     const want = new URLSearchParams(location.search).get("survey") || (TG && TG.initDataUnsafe && TG.initDataUnsafe.start_param);

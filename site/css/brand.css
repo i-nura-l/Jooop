@@ -8,11 +8,12 @@
   --bg: #F4F9F6; --surface: #FFFFFF; --surface-2: #EAF3EE; --ink: #122119; --muted: #4D6157; --line: #D6E4DB;
   --accent: #0B5D3B; --on-accent: #FFFFFF; --accent-soft: #E1F0E7;
   --gold: #B45309; --gold-soft: #FEF3E2;
-  --sky: #16A34A; --sky-ink: #15803D; --sky-soft: #DCF5E5;
-  --ok: #15803D; --ok-soft: #DCF5E5; --warn: #B45309; --warn-soft: #FEF3E2;
+  --sky: #16A34A; --sky-ink: #166534; --sky-soft: #DCF5E5;
+  --ok: #166534; --ok-soft: #DCF5E5; --warn: #B45309; --warn-soft: #FEF3E2;
   --danger: #B42318; --danger-soft: #FDECEA;
   --band: #0B5D3B; --band-ink: #FFFFFF; --band-muted: #CDEBDD; --band-accent: #A7F3D0;
   --logo-ink: #0B5D3B; --heading: #0B5D3B;
+  --bar: #15803D; --on-bar: #FFFFFF; /* filled chart bars with a number on them: AA contrast both ways */
   --tg: #2aabee; --tg-bg: #e7ebf0; --tg-bubble: #ffffff; --tg-me: #effdde;
   --f-display: "Inter", "Noto Sans", "Segoe UI", system-ui, sans-serif;
   --f-body: "Inter", "Noto Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -29,6 +30,7 @@
     --danger: #F97066; --danger-soft: #3D1714;
     --band: #0B5D3B; --band-ink: #FFFFFF; --band-muted: #CDEBDD; --band-accent: #A7F3D0;
     --logo-ink: #FFFFFF; --heading: #E6F2EB;
+    --bar: #4ADE80; --on-bar: #06281A;
     --tg: #5eb5f7; --tg-bg: #0e1621; --tg-bubble: #182533; --tg-me: #2b5278;
     color-scheme: dark;
   }
@@ -42,6 +44,7 @@
   --danger: #F97066; --danger-soft: #3D1714;
   --band: #0B5D3B; --band-ink: #FFFFFF; --band-muted: #CDEBDD; --band-accent: #A7F3D0;
   --logo-ink: #FFFFFF; --heading: #E6F2EB;
+  --bar: #4ADE80; --on-bar: #06281A;
   --tg: #5eb5f7; --tg-bg: #0e1621; --tg-bubble: #182533; --tg-me: #2b5278;
   color-scheme: dark;
 }
@@ -50,3 +53,5 @@
    36px tall = 97px wide, just over the brand book minimum of 96px on screen. */
 .wordmark { display: block; height: 36px; width: auto; flex-shrink: 0; }
 [hidden] { display: none !important; }
+/* Text only screen readers hear (table corner cells, page titles in the demos). */
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

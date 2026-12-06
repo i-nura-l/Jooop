@@ -628,7 +628,9 @@
 
   function downloadCsv(s, rows) {
     const head = ["response_key", "status", "submitted_at", "quality_score", "quality_flags", "age_band", "gender", "region", "quota", ...s.questions.map((q) => q.id + " " + tx(q.text))];
-    const cell = (v) => { const x = v == null ? "" : String(v); return /[",\n;]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+    // Answers are typed by respondents: prefix a ' to anything Excel or Sheets would run as a formula (=, +, -, @),
+    // except plain numbers such as "-5" or "+996 555 123 456".
+    const cell = (v) => { let x = v == null ? "" : String(v); if (/^[=@\t\r]/.test(x) || (/^[+\-]/.test(x) && !/^[+\-][\d .,]+$/.test(x))) x = "'" + x; return /[",\n\r;]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
     const lines = [head.map(cell).join(",")].concat(rows.map((r) => [r.response_key, r.status, r.submitted_at, r.quality_score, (r.quality_flags || []).join("|"), r.age_band, r.gender, r.region, r.quota_name,
       ...s.questions.map((q) => answerText(q, (r.answers || {})[q.id]))].map(cell).join(",")));
     const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
@@ -646,7 +648,7 @@
         <div class="kpi"><span class="k">${esc(t("inEscrow"))}</span><span class="v">${som(Object.values(S.stats).reduce((a, x) => a + Number(x.escrow_balance || 0), 0))}</span></div></div>
       <section class="card"><h2>${esc(t("deposits"))}</h2>
       ${deps.length ? `<div class="table-wrap"><table><thead><tr><th>${esc(t("colDate"))}</th><th>${esc(t("colTitle"))}</th><th>${esc(t("colAmount"))}</th><th>${esc(t("colRef"))}</th><th>${esc(t("colStatus"))}</th></tr></thead><tbody>
-        ${deps.map((d) => `<tr class="click" data-sid="${d.survey_id}"><td class="mono">${date(d.created_at)}</td><td>${esc(d.surveys ? d.surveys.title : "")}</td><td class="mono">${som(d.amount_som)}</td><td class="mono">${esc(d.external_ref || "")}</td><td><span class="pill ${pill[d.status]}">${esc(t("dep_" + d.status))}</span></td></tr>`).join("")}
+        ${deps.map((d) => `<tr class="click" data-sid="${d.survey_id}"><td class="mono">${date(d.created_at)}</td><td class="link-cell"><a href="#/s/${esc(d.survey_id)}">${esc(d.surveys ? d.surveys.title : "")}</a></td><td class="mono">${som(d.amount_som)}</td><td class="mono">${esc(d.external_ref || "")}</td><td><span class="pill ${pill[d.status]}">${esc(t("dep_" + d.status))}</span></td></tr>`).join("")}
       </tbody></table></div>` : `<p class="muted">—</p>`}</section>`;
     $$("tr[data-sid]").forEach((tr) => tr.addEventListener("click", () => (location.hash = "#/s/" + tr.dataset.sid)));
   }
@@ -701,7 +703,14 @@
     started = true;
     if (!SB.configured) return route();
     if (!SB.session) return route();
-    try { S.user = await SB.user(); } catch (e) { await SB.signOut(); S.user = null; return route(); }
+    try { S.user = await SB.user(); }
+    catch (e) {
+      // Only a rejected session signs the person out. A network hiccup keeps it and offers a retry.
+      if (e.status === 401 || e.status === 403) { await SB.signOut(); S.user = null; return route(); }
+      view.innerHTML = `<div class="callout bad">${esc(t("error"))}</div><p><button type="button" class="btn btn-ghost" id="retry">${esc(t("retry"))}</button></p>`;
+      $("#retry").addEventListener("click", start);
+      return;
+    }
     if (window.JOOOP_AUTH_EVENT === "recovery") return renderNewPassword();
     await loadOrg();
     if (!S.org) {
