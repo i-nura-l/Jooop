@@ -5,7 +5,7 @@
 //
 // POST { action: "check",  survey: {title, description, questions} } -> content flags, nothing saved
 // POST { action: "submit", survey_id }   -> submits for moderation and runs the content check now
-// POST { action: "launch", survey_id }   -> goes live (if approved + funded) and invites matched respondents
+// POST { action: "launch", survey_id }   -> goes live (if approved + funded) and queues invitations
 // POST { action: "review", response_id, accept, reason?, rating? } -> accept/reject, tells the respondent
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -13,7 +13,7 @@ import { config } from "../_shared/config.ts";
 import { db } from "../_shared/db.ts";
 import { cors, json } from "../_shared/http.ts";
 import { aiReview, ruleReview } from "../_shared/moderation.ts";
-import { inviteToSurvey, notifyReview } from "../_shared/notify.ts";
+import { notifyReview, queueInvites } from "../_shared/notify.ts";
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined;
 const background = (p: Promise<unknown>) => {
@@ -60,8 +60,9 @@ Deno.serve(async (req) => {
         const id = String(body.survey_id ?? "");
         const { error } = await user.rpc("launch_survey", { p_survey: id });
         if (error) return json({ error: error.message }, 400);
-        background(inviteToSurvey(id));
-        return json({ status: "live" });
+        // Queued, not sent here: the invite-worker function delivers them at Telegram's pace.
+        const queued = await queueInvites(id).catch((e) => { console.error(e); return 0; });
+        return json({ status: "live", invites_queued: queued });
       }
       case "review": {
         const id = String(body.response_id ?? "");

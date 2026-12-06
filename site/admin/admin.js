@@ -22,7 +22,7 @@
   }
   async function act(btn, action, body) {
     btn.disabled = true;
-    try { const r = await api(action, body); toast(action === "notify" ? `Sent ${r.sent} invitations` : "Done"); await load(); }
+    try { const r = await api(action, body); toast(action === "notify" ? (r.queued ? `Queued ${fmt(r.queued)} invitations. They go out at about 25 a second.` : "Everyone matched is already invited") : "Done"); await load(); }
     catch (e) { toast(e.message); btn.disabled = false; }
   }
 
@@ -120,11 +120,25 @@
     }));
   }
 
+  // Invitation queue progress: sent of total, then what is still waiting or went wrong.
+  function invites(i) {
+    if (!i || !i.total) return `<span class="muted">—</span>`;
+    const waiting = i.pending + i.sending;
+    const parts = [waiting && `${fmt(waiting)} waiting`, i.failed && `${fmt(i.failed)} failed`, i.blocked && `${fmt(i.blocked)} blocked the bot`, i.skipped && `${fmt(i.skipped)} skipped`].filter(Boolean);
+    const title = i.last_sent_at ? `Last sent ${when(i.last_sent_at)}` : "";
+    return `<span class="mono" title="${esc(title)}">${fmt(i.sent)}/${fmt(i.total)}</span>${parts.length ? `<br><span class="muted">${parts.join(" · ")}</span>` : ""}`;
+  }
+  let refresh;
   function paneSurveys(el) {
-    el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Survey</th><th>Orderer</th><th>Status</th><th>Accepted</th><th>To review</th><th>Escrow</th><th>Short</th><th></th></tr></thead><tbody>
+    clearTimeout(refresh);
+    // While invitations are going out, refresh the numbers every 10 seconds.
+    if (data.surveys.some((s) => s.invites && s.invites.pending + s.invites.sending > 0))
+      refresh = setTimeout(() => { if (tab === "surveys" && !document.hidden) load(); }, 10000);
+    el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Survey</th><th>Orderer</th><th>Status</th><th>Accepted</th><th>To review</th><th>Escrow</th><th>Short</th><th>Invites</th><th></th></tr></thead><tbody>
       ${data.surveys.map((s) => { const st = s.stats || {}; return `<tr data-id="${s.id}"><td><b>${esc(s.title)}</b><br><span class="muted">${s.payout_mode} · ${fmt(s.price_per_complete_som)}/${fmt(s.reward_per_complete_som)}</span></td>
         <td>${esc(s.orderers && s.orderers.org_name)}</td><td><span class="pill">${esc(s.status)}</span></td>
         <td class="mono">${st.accepted || 0}/${s.target_completes}</td><td class="mono">${st.submitted || 0}</td><td class="mono">${fmt(st.escrow_balance)}</td><td class="mono">${fmt(st.shortfall)}</td>
+        <td>${invites(s.invites)}</td>
         <td>${s.status === "live" ? `<div class="row"><button class="btn btn-ghost btn-sm" data-a="notify">Re-invite</button><button class="btn btn-ghost btn-sm" data-a="close">Close</button></div>` : s.status === "paused" ? `<button class="btn btn-ghost btn-sm" data-a="close">Close</button>` : ""}</td></tr>`; }).join("")}
       </tbody></table></div>`;
     el.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => act(b, b.dataset.a, { survey_id: b.closest("tr").dataset.id })));

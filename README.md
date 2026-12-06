@@ -15,11 +15,12 @@ Telegram Bot API.
 | `site/index.html` | Demo site with a main menu: **About** (investor pitch), **Respondent demo** (bot sign-up, Mini App home, surveys, survey taking, wallet, profile and consents) and **Orderer demo** (dashboard, new survey with targeting, live price and AI check, results, billing and escrow, add-ons, organisation). KG / RU / EN switch. Code in `site/js/`, styles in `site/css/` |
 | `site/app/` | Survey browsing page and Telegram Mini App (surveys, answering, wallet, withdrawal, history). Demo mode without config |
 | `site/cabinet/` | **Orderer cabinet**: sign-up/sign-in, survey builder with targeting, live audience size, price and content check, escrow funding, launch/pause/close, results with charts, review, ratings, CSV, add-ons, billing |
-| `site/admin/` | **Admin console**: moderation queue, confirm bank transfers, payout batches, surveys, orderer verification |
+| `site/admin/` | **Admin console**: moderation queue, confirm bank transfers, payout batches, surveys with invitation progress, orderer verification |
 | `supabase/migrations/` | Database schema: respondents keyed by verified phone, profiles, consent log, surveys with targeting and quotas, responses with quality checks, AI moderation records, double-entry escrow ledger, payouts, paid add-ons |
 | `supabase/seed.sql` | Three demo surveys (fixed pay, best-answers bonus, prize draw), funded and live |
 | `supabase/functions/telegram-bot/` | Bot: phone verification via Telegram contact, consent, profile onboarding (KY/RU/EN), surveys answered right in the chat, balance, withdrawals, data deletion, notifications |
-| `supabase/functions/orderer-api/` | Cabinet steps that need the server: content check, submit, launch + invite matched respondents, review + notify |
+| `supabase/functions/orderer-api/` | Cabinet steps that need the server: content check, submit, launch + queue invitations to matched respondents, review + notify |
+| `supabase/functions/invite-worker/` | Sends queued survey invitations at ~25/s (under Telegram's ~30/s bot limit), retries 429/5xx, stops on blocked chats. Started every minute by pg_cron and right after a launch |
 | `supabase/functions/admin-api/` | Admin console API (secret-protected) |
 | `supabase/functions/miniapp-api/` | API for the Mini App, authenticated with Telegram `initData` |
 | `supabase/functions/moderate-survey/` | Survey content check (keyword rules now, LLM hook stubbed) |

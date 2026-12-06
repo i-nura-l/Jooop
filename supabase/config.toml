@@ -20,3 +20,6 @@ verify_jwt = false
 
 [functions.admin-api]
 verify_jwt = false
+
+[functions.invite-worker]
+verify_jwt = false

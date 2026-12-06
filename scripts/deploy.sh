@@ -15,7 +15,7 @@ supabase link --project-ref "$SUPABASE_PROJECT_REF"
 supabase db push
 supabase secrets set TELEGRAM_BOT_TOKEN="$TELEGRAM_BOT_TOKEN" TELEGRAM_WEBHOOK_SECRET="$TELEGRAM_WEBHOOK_SECRET" \
   ADMIN_SECRET="$ADMIN_SECRET" WEBAPP_URL="${WEBAPP_URL:-}"
-for f in telegram-bot miniapp-api orderer-api admin-api moderate-survey; do
+for f in telegram-bot miniapp-api orderer-api admin-api moderate-survey invite-worker; do
   supabase functions deploy "$f" --no-verify-jwt
 done
 SUPABASE_URL="https://${SUPABASE_PROJECT_REF}.supabase.co" TELEGRAM_BOT_TOKEN="$TELEGRAM_BOT_TOKEN" \
