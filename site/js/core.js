@@ -69,8 +69,8 @@
     (root || document).querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = J.t(el.dataset.i18n); });
   };
 
-  /** Tunduk logo mark, reused in demos. */
-  J.logo = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="20" cy="20" r="7" fill="var(--gold)"/><path d="M6 14 L34 26 M6 26 L34 14 M10 9 L30 31 M10 31 L30 9" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>`;
+  /** Answer Bubble mark (Telegram avatar / compact badge). The brand book asks for this below 96px instead of the wordmark. */
+  J.logo = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="256" fill="#0B5D3B"/><rect x="118" y="132" width="276" height="192" rx="86" fill="#fff"/><path d="M152 290 Q150 334 132 364 Q182 352 214 318 Z" fill="#fff"/><circle cx="194" cy="228" r="20" fill="#0B5D3B"/><circle cx="256" cy="228" r="22" fill="#16A34A"/><circle cx="318" cy="228" r="20" fill="#0B5D3B"/></svg>`;
 
   // Demo surveys shared by the respondent and orderer demos.
   J.SURVEYS = [

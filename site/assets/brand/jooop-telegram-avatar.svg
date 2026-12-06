@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Jooop">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11704A"/><stop offset="1" stop-color="#0B5D3B"/></linearGradient></defs>
+  <circle cx="256" cy="256" r="256" fill="url(#g)"/>
+  <rect x="118" y="132" width="276" height="192" rx="86" fill="#FFFFFF"/>
+  <path d="M152 290 Q150 334 132 364 Q182 352 214 318 Z" fill="#FFFFFF"/>
+  <circle cx="194" cy="228" r="20" fill="#0B5D3B"/><circle cx="256" cy="228" r="22" fill="#16A34A"/><circle cx="318" cy="228" r="20" fill="#0B5D3B"/>
+</svg>

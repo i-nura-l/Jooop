@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 40 700 260" role="img" aria-label="Jooop">
+  <g fill="none" stroke="#0B5D3B" stroke-width="26" stroke-linecap="round">
+    <path d="M165 120 V245 Q165 285 125 285"/>
+    <path d="M677 120 V285"/>
+    <circle cx="728" cy="170" r="42"/>
+  </g>
+  <circle cx="165" cy="68" r="15" fill="#0B5D3B"/>
+  <path d="M292 100 H555 A70 70 0 0 1 555 240 H302 Q270 262 236 272 Q246 245 244 222 A70 70 0 0 1 292 100 Z" fill="#0B5D3B"/>
+  <g fill="#FFFFFF"><circle cx="344" cy="170" r="18"/><circle cx="420" cy="170" r="21"/><circle cx="497" cy="170" r="18"/></g>
+</svg>
