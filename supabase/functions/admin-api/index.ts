@@ -13,6 +13,7 @@
 // POST { action: "close", survey_id }                               -> close + settle
 // POST { action: "verify_orderer", orderer_id, verified }
 // POST { action: "bot_status" }  /  { action: "connect_bot" }      -> webhook, commands, menu button
+// POST { action: "waitlist_update", id, status?: "new"|"contacted"|"onboarded"|"spam", admin_notes? }
 
 import { config } from "../_shared/config.ts";
 import { db } from "../_shared/db.ts";
@@ -22,7 +23,7 @@ import { botStatus, connectBot } from "../_shared/telegram_setup.ts";
 
 async function overview() {
   const q = async (p: PromiseLike<{ data: any; error: any }>) => { const { data, error } = await p; if (error) throw error; return data; };
-  const [stats, moderation, deposits, payouts, surveys, orderers, survStats] = await Promise.all([
+  const [stats, moderation, deposits, payouts, surveys, orderers, survStats, waitlist, publicStats] = await Promise.all([
     q(db().rpc("admin_overview")),
     q(db().from("surveys").select("id,title,description,questions,targeting,target_completes,created_at,orderers(org_name),moderation_reviews(reviewer,verdict,flags,notes,created_at)")
       .eq("status", "pending_moderation").order("created_at")),
@@ -34,9 +35,12 @@ async function overview() {
       .order("created_at", { ascending: false }).limit(100)),
     q(db().from("orderers").select("id,org_name,kind,contact_name,contact_email,verified,created_at").order("created_at", { ascending: false }).limit(100)),
     q(db().rpc("orderer_survey_stats")),
+    q(db().from("waitlist").select("id,created_at,updated_at,full_name,email,phone_e164,location,role,occupation,comment,lang,source,status,admin_notes")
+      .order("created_at", { ascending: false }).limit(1000)),
+    q(db().from("public_stats").select("*").eq("id", 1).single()),
   ]);
   const byId = new Map((survStats as any[]).map((s) => [s.survey_id, s]));
-  return { stats, moderation, deposits, payouts, orderers, surveys: (surveys as any[]).map((s) => ({ ...s, stats: byId.get(s.id) ?? null })) };
+  return { stats, moderation, deposits, payouts, orderers, waitlist, public_stats: publicStats, surveys: (surveys as any[]).map((s) => ({ ...s, stats: byId.get(s.id) ?? null })) };
 }
 
 Deno.serve(async (req) => {
@@ -54,6 +58,17 @@ Deno.serve(async (req) => {
       case "overview": return json(await overview());
       case "bot_status": return json(await botStatus());
       case "connect_bot": return json(await connectBot());
+      case "waitlist_update": {
+        const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+        if (b.status !== undefined) {
+          if (!["new", "contacted", "onboarded", "spam"].includes(b.status)) return json({ error: "bad status" }, 400);
+          patch.status = b.status;
+        }
+        if (b.admin_notes !== undefined) patch.admin_notes = String(b.admin_notes ?? "").slice(0, 2000) || null;
+        const { error } = await db().from("waitlist").update(patch).eq("id", b.id);
+        if (error) throw new Error(error.message);
+        return json({ ok: true });
+      }
       case "moderate":
         if (!["approved", "rejected"].includes(b.verdict)) return json({ error: "verdict must be approved or rejected" }, 400);
         await rpc("record_moderation", { p_survey: b.survey_id, p_reviewer: "human", p_model: null, p_verdict: b.verdict, p_flags: [], p_notes: b.notes ?? null });

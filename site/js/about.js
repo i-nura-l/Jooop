@@ -194,6 +194,7 @@
     askEyebrow: L("09 · Where we are", "09 · Где мы сейчас", "09 · Азыр кайдабыз"),
     askTitle: L("Validating by hand, building on free tools.", "Проверяем вручную, строим на бесплатных инструментах.", "Кол менен текшерип, акысыз куралдарда курабыз."),
     askLede: L("The Stage 1 MVP runs on free tiers: Telegram bot, survey web page, and a database with escrow, quotas and quality checks. Next step: 3–5 paid pilot orders.", "MVP этапа 1 работает на бесплатных тарифах: Telegram-бот, веб-страница опросов и база с эскроу, квотами и проверками. Следующий шаг — 3–5 платных пилотов.", "1-этаптын MVP акысыз тарифтерде иштейт: Telegram бот, сурамжылоо веб-баракчасы жана эскроу, квоталар, текшерүүлөр бар база. Кийинки кадам — 3–5 акылуу пилот."),
+    joinCta: L("Get early access", "Получить ранний доступ", "Эрте кирүү"),
     lookingFor: L("What we're looking for", "Что мы ищем", "Эмне издейбиз"),
     asks: [L("Pilot clients with a survey to field in the next 2 months", "Пилотные клиенты с опросом на ближайшие 2 месяца", "Жакынкы 2 айда сурамжылоосу бар пилоттук кардарлар"), L("Pre-seed funding for incentives, legal setup and payouts", "Pre-seed инвестиции на вознаграждения, юридику и выплаты", "Сыйлыктарга, юридикалык иштерге жана төлөмдөргө pre-seed инвестиция"), L("Introductions to MBank, O!Dengi or Optima", "Знакомство с MBank, O!Dengi или Optima", "MBank, O!Dengi же Optima менен тааныштыруу")],
   };
@@ -210,7 +211,7 @@
       <span class="eyebrow">${tx(C.heroEyebrow)}</span>
       <h1>${tx(C.heroTitle)}</h1>
       <p class="lede">${tx(C.heroLede)}</p>
-      <div class="hero-cta"><a class="btn btn-primary" href="#respondent">${tx(C.tryResp)}</a><a class="btn btn-onband" href="#orderer">${tx(C.tryOrd)}</a></div>
+      <div class="hero-cta"><a class="btn btn-primary" href="#respondent">${tx(C.tryResp)}</a><a class="btn btn-onband" href="#orderer">${tx(C.tryOrd)}</a><button type="button" class="btn btn-onband" data-goto="join">${tx(C.joinCta)} ↓</button></div>
     </div>
     <div class="hero-stat">
       <div class="row"><div class="big">50,000</div><div class="lbl">${tx(C.stat1)}</div></div>
@@ -295,9 +296,10 @@
 
 <section class="sec alt"><div class="wrap two">
   <div class="sec-head" style="margin:0"><span class="eyebrow">${tx(C.askEyebrow)}</span><h2>${tx(C.askTitle)}</h2><p class="lede">${tx(C.askLede)}</p></div>
-  <div class="ask-card"><span class="k" style="color:var(--gold)">${tx(C.lookingFor)}</span><ul>${C.asks.map((a) => `<li>${tx(a)}</li>`).join("")}</ul>
-    <div class="hero-cta"><a class="btn btn-primary" href="#respondent">${tx(C.tryResp)}</a><a class="btn btn-onband" href="#orderer">${tx(C.tryOrd)}</a></div></div>
-</div></section>`;
+  <div class="ask-card"><span class="k" style="color:var(--band-accent)">${tx(C.lookingFor)}</span><ul>${C.asks.map((a) => `<li>${tx(a)}</li>`).join("")}</ul>
+    <div class="hero-cta"><button type="button" class="btn btn-primary" data-goto="join">${tx(C.joinCta)}</button><a class="btn btn-onband" href="#respondent">${tx(C.tryResp)}</a></div></div>
+</div></section>
+${J.join.html()}`;
 
     // funnel
     root.querySelectorAll("[data-funnel]").forEach((b) => (b.onclick = () => { st.funnel = b.dataset.funnel; root.querySelectorAll("[data-funnel]").forEach((x) => x.setAttribute("aria-pressed", x === b)); drawFunnel(root); }));
@@ -314,6 +316,8 @@
     calc(root);
     drawWaterfall(root);
     drawRoad(root);
+    J.join.mount(root);
+    root.querySelectorAll("[data-goto]").forEach((b) => (b.onclick = () => root.querySelector("#" + b.dataset.goto).scrollIntoView({ behavior: "smooth" })));
   }
 
   function drawFunnel(root) {
