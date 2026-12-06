@@ -112,13 +112,16 @@
   }
 
   // Minimal Supabase Realtime client (Phoenix protocol): one channel with Postgres changes + Presence.
-  let ws = null, hb = null, ref = 0, joinRef = null, retry = 0, hideTimer = null, pollTimer = null;
+  let ws = null, hb = null, ref = 0, joinRef = null, retry = 0, hideTimer = null, pollTimer = null, refused = 0;
+  // After this many refused joins in a row (for example "too_many_connections" once the plan's concurrent
+  // limit is reached) the page stops retrying and stays on 60 s polling, so a crowd doesn't hammer the server.
+  const MAX_REFUSALS = 4;
   const presence = new Map();
   const TOPIC = "realtime:jooop-live";
   const send = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
 
   function connect() {
-    if (!ENABLED || ws || document.hidden || !("WebSocket" in window)) return;
+    if (!ENABLED || ws || document.hidden || !("WebSocket" in window) || refused >= MAX_REFUSALS) return;
     const vid = visitorId() || Math.random().toString(36).slice(2);
     ws = new WebSocket(BASE.replace(/^http/, "ws") + "/realtime/v1/websocket?apikey=" + encodeURIComponent(KEY) + "&vsn=1.0.0");
     ws.onopen = () => {
@@ -134,10 +137,10 @@
       if (m.topic !== TOPIC) return;
       if (m.event === "phx_reply" && m.ref === joinRef) {
         if (m.payload && m.payload.status === "ok") {
-          retry = 0; live.mode = "live"; clearInterval(pollTimer); pollTimer = null;
+          retry = 0; refused = 0; live.mode = "live"; clearInterval(pollTimer); pollTimer = null;
           send({ topic: TOPIC, event: "presence", ref: String(++ref), join_ref: joinRef, payload: { type: "presence", event: "track", payload: { at: Date.now() } } });
           fetchStats(); emit();
-        } else { ws.close(); }
+        } else { refused++; ws.close(); }
       } else if (m.event === "postgres_changes") {
         const rec = m.payload && m.payload.data && m.payload.data.record;
         if (rec && rec.id === 1) { live.stats = rec; emit(); }
@@ -154,15 +157,16 @@
     ws.onclose = () => {
       clearInterval(hb); ws = null; presence.clear(); live.online = null;
       if (live.mode !== "off") { live.mode = "poll"; startPolling(); emit(); }
-      if (!document.hidden) { const wait = Math.min(30000, 1000 * 2 ** retry++); setTimeout(connect, wait); }
+      if (!document.hidden && refused < MAX_REFUSALS) { const wait = Math.min(30000, 1000 * 2 ** retry++) * (0.75 + Math.random() / 2); setTimeout(connect, wait); }
     };
   }
   function startPolling() { if (!pollTimer) pollTimer = setInterval(() => { if (!document.hidden) fetchStats(); }, 60000); }
 
+  let wantSocket = false; // becomes true once the live section has been near the screen
   function start() {
     if (live.started) return; live.started = true;
     if (!ENABLED) return;
-    fetchStats(); startPolling(); connect();
+    fetchStats(); startPolling();
     // Count this browser once. Honours "Do Not Track".
     const vid = visitorId();
     let counted = false; try { counted = localStorage.getItem("jooop.vcounted") === "1"; } catch (e) {}
@@ -174,8 +178,21 @@
     document.addEventListener("visibilitychange", () => {
       clearTimeout(hideTimer);
       if (document.hidden) hideTimer = setTimeout(() => { if (ws) { const w = ws; ws = null; w.onclose = null; w.close(); clearInterval(hb); live.online = null; live.mode = "poll"; } }, 30000);
-      else { fetchStats(); connect(); }
+      else { fetchStats(); if (wantSocket) connect(); }
     });
+  }
+  // Each open socket is one of the plan's concurrent Realtime connections (200 on the Free plan) and receives every
+  // presence and counter message. Most visitors never scroll to the live numbers, so only those who do open one.
+  let io = null;
+  function watchSection(root) {
+    if (!ENABLED || wantSocket) return;
+    const sec = root.querySelector("#live"); if (!sec) return;
+    if (!("IntersectionObserver" in window)) { wantSocket = true; connect(); return; }
+    if (io) io.disconnect();
+    io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { wantSocket = true; io.disconnect(); io = null; connect(); }
+    }, { rootMargin: "800px 0px" });
+    io.observe(sec);
   }
 
   // ---------------- rendering ----------------
@@ -209,7 +226,16 @@
 
   // form draft survives a language switch (the view re-renders)
   const draft = { full_name: "", email: "", phone: "", role: "", location: "", occupation: "", comment: "", consent: false };
-  let shownAt = 0, done = null, botUrl = null;
+  let shownAt = 0, done = null, botUrl = CFG.botUsername ? "https://t.me/" + CFG.botUsername : null;
+  // The bot's @username is only needed on the thank-you card, so it is fetched then (one Edge Function call per
+  // respondent signup instead of one per page view).
+  async function lookupBot() {
+    if (botUrl !== null || !ENABLED) return;
+    try {
+      const r = await fetch(BASE + "/functions/v1/miniapp-api", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "bot" }) });
+      const j = await r.json(); botUrl = j && j.username ? "https://t.me/" + j.username : "";
+    } catch (e) { botUrl = ""; }
+  }
 
   function html() {
     const req = `<span class="req" aria-hidden="true">*</span>`;
@@ -276,11 +302,7 @@
     start();
     const repaint = () => paint(root);
     live.listeners.clear(); live.listeners.add(repaint); repaint();
-    if (ENABLED && botUrl === null) {
-      botUrl = "";
-      fetch(BASE + "/functions/v1/miniapp-api", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "bot" }) })
-        .then((r) => r.json()).then((j) => { if (j && j.username) botUrl = "https://t.me/" + j.username; }).catch(() => {});
-    }
+    watchSection(root);
     const card = root.querySelector("#joinCard");
     const again = card.querySelector("#joinAgain");
     if (again) again.onclick = () => { done = null; card.innerHTML = ""; J.views.about.render(root); root.querySelector("#join").scrollIntoView(); };
@@ -289,7 +311,13 @@
     form.addEventListener("input", (e) => { const el = e.target; if (el.name in draft) draft[el.name] = el.type === "checkbox" ? el.checked : el.value; });
     form.addEventListener("change", (e) => { const el = e.target; if (el.name in draft) draft[el.name] = el.type === "checkbox" ? el.checked : el.value; });
     const errEl = form.querySelector("#joinErr"), btn = form.querySelector("#joinBtn");
-    const fail = (code) => { errEl.textContent = tx(C.err[code] || C.err.network); errEl.hidden = false; btn.disabled = false; btn.textContent = tx(C.send); };
+    const FIELD = { bad_name: "full_name", bad_email: "email", bad_phone: "phone", need_contact: "email", bad_role: "role", need_consent: "consent" };
+    const fail = (code) => {
+      errEl.textContent = tx(C.err[code] || C.err.network); errEl.hidden = false; btn.disabled = false; btn.textContent = tx(C.send);
+      form.querySelectorAll("[aria-invalid]").forEach((x) => x.removeAttribute("aria-invalid"));
+      const f = FIELD[code] && form.querySelector(`[name="${FIELD[code]}"]`);
+      if (f) { f.setAttribute("aria-invalid", "true"); f.setAttribute("aria-describedby", "joinErr"); f.focus(); }
+    };
     form.addEventListener("submit", async (e) => {
       e.preventDefault(); errEl.hidden = true;
       // the same checks as the database, so people see mistakes before sending
@@ -307,6 +335,7 @@
           occupation: draft.occupation, comment: draft.comment, consent: true, lang: J.lang, source: source(),
           website: form.querySelector("[name=website]").value, elapsed_ms: Date.now() - shownAt } }) });
         done = { again: r && r.again, role: draft.role };
+        if (["respondent", "both"].includes(draft.role)) await lookupBot();
         Object.assign(draft, { full_name: "", email: "", phone: "", role: "", location: "", occupation: "", comment: "", consent: false });
         shownAt = 0;
         card.innerHTML = doneHtml();

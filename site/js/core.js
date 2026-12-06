@@ -10,6 +10,11 @@
     "nav.about": { en: "About", ru: "О проекте", ky: "Долбоор жөнүндө" },
     "nav.respondent": { en: "Respondent demo", ru: "Демо: респондент", ky: "Демо: респондент" },
     "nav.orderer": { en: "Orderer demo", ru: "Демо: заказчик", ky: "Демо: заказчик" },
+    "nav.aboutShort": { en: "About", ru: "О проекте", ky: "Жөнүндө" },
+    "nav.respondentShort": { en: "Respondent", ru: "Респондент", ky: "Респондент" },
+    "nav.ordererShort": { en: "Orderer", ru: "Заказчик", ky: "Заказчик" },
+    "nav.cabinetShort": { en: "Sign in", ru: "Вход", ky: "Кирүү" },
+    "meta.description": { en: "Jooop pays real, phone-verified people in Kyrgyzstan to answer surveys and gives researchers, NGOs and brands a verified sample by Friday.", ru: "Jooop платит реальным людям в Кыргызстане, проверенным по номеру телефона, за ответы на опросы и даёт исследователям, НКО и брендам проверенную выборку к пятнице.", ky: "Jooop Кыргызстандагы телефон номери менен текшерилген чыныгы адамдарга сурамжылоого жооп бергени үчүн төлөйт жана изилдөөчүлөргө, ӨЭУларга, бренддерге текшерилген тандоону жумага чейин берет." },
     "nav.surveys": { en: "Surveys", ru: "Опросы", ky: "Сурамжылоолор" },
     "nav.cabinet": { en: "Orderer sign-in", ru: "Вход для заказчиков", ky: "Заказчиктер үчүн кирүү" },
     "footer.note": { en: "Figures marked as estimates are planning assumptions, not measured results. Demo data is fictional.", ru: "Цифры с пометкой «оценка» — плановые допущения, а не измерения. Данные в демо вымышлены.", ky: "«Болжол» деп белгиленген сандар — пландык божомолдор, өлчөнгөн натыйжалар эмес. Демодогу маалыматтар ойдон чыгарылган." },
@@ -53,7 +58,13 @@
     return s;
   };
   J.esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  /** 7 300 000 → "7.3M" / "7,3 млн" / "7,3 млн" for the current language. */
+  J.compact = (n) => {
+    const v = (n / 1e6).toFixed(1).replace(/\.0$/, "");
+    return J.lang === "en" ? v + "M" : v.replace(".", ",") + " млн";
+  };
   J.fmt = (n) => Math.round(n).toLocaleString("en-US").replace(/,/g, " ");
+  J.reduceMotion = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   J.css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
   let toastTimer;

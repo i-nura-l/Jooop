@@ -204,7 +204,7 @@
         <div class="kpi"><span class="k">${tx(C.kQuality)}</span><b>0.89</b></div>
       </div>
       <h3 class="sub">${tx(C.mySurveys)}</h3>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${tx(C.colSurvey)}</th><th>${tx(C.colStatus)}</th><th>${tx(C.colProgress)}</th><th>${tx(C.colQuality)}</th><th>${tx(C.colCost)}</th><th></th></tr></thead><tbody>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${tx(C.colSurvey)}</th><th>${tx(C.colStatus)}</th><th>${tx(C.colProgress)}</th><th>${tx(C.colQuality)}</th><th>${tx(C.colCost)}</th><th><span class="sr-only">${t("next")}</span></th></tr></thead><tbody>
       ${st.surveys.map((s) => `<tr><td><b>${esc(tx(s.title))}</b></td><td>${statusPill(s.status)}</td>
         <td><div class="prog"><div class="bar"><div style="width:${(s.got / s.target) * 100}%"></div></div><span class="mono small">${s.got}/${s.target}</span></div></td>
         <td class="mono">${s.got ? s.quality.toFixed(2) : "—"}</td><td class="mono">${fmt(s.target * s.price)} ${t("som")}</td>
@@ -348,6 +348,7 @@
   function render(root) {
     const pages = { overview, new: newSurvey, results, billing, addons, org };
     root.innerHTML = `<section class="sec demo"><div class="wrap">
+      <h1 class="sr-only">${t("nav.orderer")}</h1>
       <div class="dash">
         <aside class="dash-nav">
           <div class="dash-org">${J.logo(26)}<div><b>Jooop</b><small>${tx(C.org)}</small></div></div>

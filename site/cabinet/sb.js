@@ -36,7 +36,8 @@
     if (!session) return null;
     if (session.expires_at - 60 > Date.now() / 1000) return session.access_token;
     refreshing = refreshing || req("/auth/v1/token?grant_type=refresh_token", { method: "POST", auth: false, body: { refresh_token: session.refresh_token } })
-      .then(save).catch(() => save(null)).finally(() => { refreshing = null; });
+      // Drop the session only when Auth rejects the refresh token, not when the network is briefly down.
+      .then(save).catch((e) => { if (e.status === 400 || e.status === 401 || e.status === 403) save(null); }).finally(() => { refreshing = null; });
     await refreshing;
     return session && session.access_token;
   }

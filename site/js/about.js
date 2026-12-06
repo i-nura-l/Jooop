@@ -45,6 +45,7 @@
       "<b>Заказчик платит за 400 и получает 400 надёжных ответов.</b><span>Цифры приглашений и завершений — ориентиры, а не измерения.</span>",
       "<b>Заказчик 400 үчүн төлөп, ишенимдүү 400 жооп алат.</b><span>Чакыруу жана аяктоо сандары — өлчөнгөн эмес, болжолдуу максаттар.</span>"),
     unknown: L("unknown", "неизвестно", "белгисиз"),
+    featureCol: L("Feature", "Возможность", "Мүмкүнчүлүк"),
 
     howEyebrow: L("02 · How it works", "02 · Как это работает", "02 · Кантип иштейт"),
     howTitle: L("Two sides, one marketplace, with Jooop in the middle.", "Две стороны, одна площадка, Jooop посередине.", "Эки тарап, бир аянтча, ортосунда Jooop."),
@@ -214,16 +215,16 @@
       <div class="hero-cta"><a class="btn btn-primary" href="#respondent">${tx(C.tryResp)}</a><a class="btn btn-onband" href="#orderer">${tx(C.tryOrd)}</a><button type="button" class="btn btn-onband" data-goto="join">${tx(C.joinCta)} ↓</button></div>
     </div>
     <div class="hero-stat">
-      <div class="row"><div class="big">50,000</div><div class="lbl">${tx(C.stat1)}</div></div>
+      <div class="row"><div class="big">${fmt(50000)}</div><div class="lbl">${tx(C.stat1)}</div></div>
       <div class="row hot"><div class="big">~100</div><div class="lbl">${tx(C.stat2)}</div></div>
-      <div class="row"><div class="big">7.3M</div><div class="lbl">${tx(C.stat3)}</div></div>
+      <div class="row"><div class="big">${J.compact(7300000)}</div><div class="lbl">${tx(C.stat3)}</div></div>
     </div>
   </div>
 </section>
 
 <section class="sec"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">${tx(C.probEyebrow)}</span><h2>${tx(C.probTitle)}</h2><p class="lede">${tx(C.probLede)}</p></div>
-  <div class="seg" role="group"><button type="button" data-funnel="today" aria-pressed="${st.funnel === "today"}">${tx(C.fToday)}</button><button type="button" data-funnel="jooop" aria-pressed="${st.funnel === "jooop"}">${tx(C.fJooop)}</button></div>
+  <div class="seg" role="group" aria-label="${esc(tx(C.probEyebrow))}"><button type="button" data-funnel="today" aria-pressed="${st.funnel === "today"}">${tx(C.fToday)}</button><button type="button" data-funnel="jooop" aria-pressed="${st.funnel === "jooop"}">${tx(C.fJooop)}</button></div>
   <div class="funnel" id="funnel"></div>
   <div class="callout" id="funnelNote" style="margin-top:20px"></div>
 </div></section>
@@ -250,7 +251,7 @@
 
 <section class="sec alt"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">${tx(C.whyEyebrow)}</span><h2>${tx(C.whyTitle)}</h2></div>
-  <div class="tbl-wrap"><table class="tbl cmp"><thead><tr><th></th>${C.cmpCols.map((c, i) => `<th class="${i === 4 ? "us" : ""}">${tx(c)}</th>`).join("")}</tr></thead>
+  <div class="tbl-wrap" tabindex="0" role="region" aria-label="${esc(tx(C.whyEyebrow))}"><table class="tbl cmp"><thead><tr><th><span class="sr-only">${tx(C.featureCol)}</span></th>${C.cmpCols.map((c, i) => `<th class="${i === 4 ? "us" : ""}">${tx(c)}</th>`).join("")}</tr></thead>
   <tbody>${C.cmpRows.map(([r, v]) => `<tr><th scope="row">${tx(r)}</th>${v.map((x, i) => `<td class="${i === 4 ? "us " : ""}${x}">${tx(x === "y" ? C.yes : x === "n" ? C.no : C.partly)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
   <div class="feat-grid">${C.feats.map(([tag, h, p], i) => `<div class="feat ${i === 0 ? "lead" : ""}"><span class="tag">${tx(tag)}</span><h3>${tx(h)}</h3><p>${tx(p)}</p></div>`).join("")}</div>
 </div></section>
@@ -264,8 +265,8 @@
       <div class="ctrl"><span class="lab">${tx(C.cT)}</span><div class="seg" id="cT">${[[1, C.cT1], [1.25, C.cT2], [1.6, C.cT3]].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${st.diff === v}">${tx(l)}</button>`).join("")}</div></div>
       <div class="ctrl"><span class="lab">${tx(C.cM)}</span><div class="seg" id="cM">${["fixed", "best", "random"].map((m) => `<button type="button" data-v="${m}" aria-pressed="${st.mode === m}">${t("mode." + m)}</button>`).join("")}</div><p class="small muted" id="modeHint"></p></div>
     </div>
-    <div class="panel" aria-live="polite">
-      <div><span class="k">${tx(C.prepay)}</span><div class="total" id="tTotal"></div><p class="small muted" id="tPer"></p></div>
+    <div class="panel">
+      <div aria-live="polite" aria-atomic="true"><span class="k">${tx(C.prepay)}</span><div class="total" id="tTotal"></div><p class="small muted" id="tPer"></p></div>
       <div class="stack" id="tStack" aria-hidden="true"></div>
       <div class="legend" id="tLegend"></div>
       <div><span class="k">${tx(C.receive)}</span><div class="dist-bars" id="tDist" aria-hidden="true"></div><p class="small muted" id="tDistTxt"></p><p class="small warn-text" id="tWarn" hidden>${tx(C.lotteryWarn)}</p></div>
@@ -279,13 +280,13 @@
     <div class="streams">${C.streams.map(([h, when, p]) => `<div class="stream"><b>${tx(h)}</b><span class="pill">${tx(when)}</span><p>${tx(p)}</p></div>`).join("")}</div>
     <div class="panel"><span class="k">${tx(C.unitTitle)}</span><div class="wf" id="wf"></div><p class="small muted">${tx(C.unitNote)}</p></div>
   </div>
-  <div class="tbl-wrap" style="margin-top:24px"><table class="tbl"><thead><tr>${C.segHead.map((h) => `<th>${tx(h)}</th>`).join("")}</tr></thead>
+  <div class="tbl-wrap" style="margin-top:24px" tabindex="0" role="region" aria-label="${esc(tx(C.bizEyebrow))}"><table class="tbl"><thead><tr>${C.segHead.map((h) => `<th>${tx(h)}</th>`).join("")}</tr></thead>
   <tbody>${C.segs.map(([p, a, b, c]) => `<tr><td><span class="pill ${p === "1" ? "bad" : p === "2" ? "info" : ""}">${p}</span></td><td>${tx(a)}</td><td>${tx(b)}</td><td>${tx(c)}</td></tr>`).join("")}</tbody></table></div>
 </div></section>
 
 <section class="sec road"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">${tx(C.roadEyebrow)}</span><h2>${tx(C.roadTitle)}</h2><p class="lede">${tx(C.roadLede)}</p></div>
-  <div class="tl" role="tablist" id="tl"></div>
+  <div class="tl" role="tablist" id="tl" aria-label="${esc(tx(C.roadEyebrow))}"></div>
   <div class="stage-detail" id="stageDetail"></div>
 </div></section>
 
@@ -317,7 +318,7 @@ ${J.join.html()}`;
     drawWaterfall(root);
     drawRoad(root);
     J.join.mount(root);
-    root.querySelectorAll("[data-goto]").forEach((b) => (b.onclick = () => root.querySelector("#" + b.dataset.goto).scrollIntoView({ behavior: "smooth" })));
+    root.querySelectorAll("[data-goto]").forEach((b) => (b.onclick = () => root.querySelector("#" + b.dataset.goto).scrollIntoView({ behavior: J.reduceMotion() ? "auto" : "smooth" })));
   }
 
   function drawFunnel(root) {
@@ -377,12 +378,23 @@ ${J.join.html()}`;
     }).join("");
   }
 
-  function drawRoad(root) {
+  function drawRoad(root, focus) {
     const tl = root.querySelector("#tl");
-    tl.innerHTML = C.stages.map((s, i) => `<button type="button" role="tab" aria-selected="${i === st.stage}" data-i="${i}"><span class="dot">${i}</span><span class="nm">${tx(s.nm)}</span><span class="when">${tx(s.when)}</span>${i === 0 ? `<span class="now">${tx(C.weAreHere)}</span>` : ""}</button>`).join("");
-    tl.querySelectorAll("button").forEach((b) => (b.onclick = () => { st.stage = +b.dataset.i; drawRoad(root); }));
+    tl.innerHTML = C.stages.map((s, i) => `<button type="button" role="tab" id="tab-st${i}" aria-controls="stageDetail" aria-selected="${i === st.stage}" tabindex="${i === st.stage ? 0 : -1}" data-i="${i}"><span class="dot">${i}</span><span class="nm">${tx(s.nm)}</span><span class="when">${tx(s.when)}</span>${i === 0 ? `<span class="now">${tx(C.weAreHere)}</span>` : ""}</button>`).join("");
+    const pick = (i) => { st.stage = (i + C.stages.length) % C.stages.length; drawRoad(root, true); };
+    tl.querySelectorAll("button").forEach((b) => (b.onclick = () => pick(+b.dataset.i)));
+    tl.onkeydown = (e) => {
+      const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (k) { e.preventDefault(); pick(st.stage + k); }
+      else if (e.key === "Home") { e.preventDefault(); pick(0); }
+      else if (e.key === "End") { e.preventDefault(); pick(C.stages.length - 1); }
+    };
+    // Re-rendering replaces the buttons; put focus back on the chosen one so keyboard users don't lose their place.
+    if (focus) tl.querySelector(`[data-i="${st.stage}"]`).focus();
     const s = C.stages[st.stage];
-    root.querySelector("#stageDetail").innerHTML = `<div class="sd-box"><span class="k">${tx(C.goal)}</span><h3>${tx(s.goal)}</h3><ul>${s.items.map((x) => `<li>${tx(x)}</li>`).join("")}</ul><span class="cost">${tx(s.cost)}</span></div>
+    const det = root.querySelector("#stageDetail");
+    det.setAttribute("role", "tabpanel"); det.setAttribute("aria-labelledby", "tab-st" + st.stage);
+    det.innerHTML = `<div class="sd-box"><span class="k">${tx(C.goal)}</span><h3>${tx(s.goal)}</h3><ul>${s.items.map((x) => `<li>${tx(x)}</li>`).join("")}</ul><span class="cost">${tx(s.cost)}</span></div>
       <div class="sd-box gate"><span class="k">${tx(C.gate)}</span><ul>${s.gate.map((x) => `<li>${tx(x)}</li>`).join("")}</ul></div>`;
   }
 
