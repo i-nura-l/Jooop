@@ -46,7 +46,7 @@
 
   function render() {
     const s = data.stats;
-    const tabs = [["moderation", "Moderation", data.moderation.length], ["deposits", "Deposits", data.deposits.length], ["payouts", "Payouts", data.payouts.length], ["surveys", "Surveys", data.surveys.length], ["orderers", "Orderers", data.orderers.length], ["bot", "Telegram bot", ""]];
+    const tabs = [["moderation", "Moderation", data.moderation.length], ["deposits", "Deposits", data.deposits.length], ["payouts", "Payouts", data.payouts.length], ["surveys", "Surveys", data.surveys.length], ["orderers", "Orderers", data.orderers.length], ["waitlist", "Waitlist", (data.waitlist || []).filter((w) => w.status === "new").length], ["bot", "Telegram bot", ""]];
     view.innerHTML = `
       <div class="kpis">
         <div class="kpi"><span class="k">Respondents</span><span class="v">${fmt(s.respondents)}</span><span class="muted">${fmt(s.profiles_complete)} with full profile</span></div>
@@ -62,7 +62,7 @@
       <div id="pane" style="display:grid;gap:12px"></div>`;
     view.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; render(); }));
     view.querySelector("#reload").addEventListener("click", load);
-    ({ moderation: paneModeration, deposits: paneDeposits, payouts: panePayouts, surveys: paneSurveys, orderers: paneOrderers, bot: paneBot })[tab](view.querySelector("#pane"));
+    ({ moderation: paneModeration, deposits: paneDeposits, payouts: panePayouts, surveys: paneSurveys, orderers: paneOrderers, waitlist: paneWaitlist, bot: paneBot })[tab](view.querySelector("#pane"));
   }
 
   function paneModeration(el) {
@@ -136,6 +136,60 @@
         <td><label class="check"><input type="checkbox" ${o.verified ? "checked" : ""}> verified</label></td></tr>`).join("")}
       </tbody></table></div>`;
     el.querySelectorAll("input[type=checkbox]").forEach((c) => c.addEventListener("change", () => act(c, "verify_orderer", { orderer_id: c.closest("tr").dataset.id, verified: c.checked })));
+  }
+
+  // Early-access sign-ups from the form on jooop.me. Filter, mark who you contacted, export for a CRM or a sheet.
+  const ROLE = { respondent: "Wants to earn", orderer: "Wants to order", both: "Both", partner: "Partner / investor", other: "Other" };
+  const wl = { role: "", status: "", q: "" };
+  function paneWaitlist(el) {
+    const all = data.waitlist || [], ps = data.public_stats || {};
+    const q = wl.q.trim().toLowerCase();
+    const rows = all.filter((w) => (!wl.role || w.role === wl.role) && (!wl.status || w.status === wl.status) &&
+      (!q || [w.full_name, w.email, w.phone_e164, w.location, w.occupation, w.comment].some((v) => String(v || "").toLowerCase().includes(q))));
+    const opt = (o, cur) => Object.entries(o).map(([k, l]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(l)}</option>`).join("");
+    el.innerHTML = `
+      <div class="kpis">
+        <div class="kpi"><span class="k">Unique visitors</span><span class="v">${fmt(ps.visitors)}</span></div>
+        <div class="kpi"><span class="k">Waitlist</span><span class="v">${fmt(ps.waitlist_total)}</span><span class="muted">${fmt(all.filter((w) => w.status === "new").length)} not contacted yet</span></div>
+        <div class="kpi"><span class="k">Want to earn</span><span class="v">${fmt(ps.waitlist_respondents)}</span><span class="muted">+ ${fmt(ps.respondents)} verified in the bot</span></div>
+        <div class="kpi"><span class="k">Want to order</span><span class="v">${fmt(ps.waitlist_orderers)}</span><span class="muted">+ ${fmt(ps.orderers)} cabinet accounts</span></div>
+      </div>
+      <div class="row" style="flex-wrap:wrap">
+        <input type="search" id="wq" placeholder="Search name, contact, city, comment" value="${esc(wl.q)}" style="max-width:280px">
+        <select id="wr"><option value="">All roles</option>${opt(ROLE, wl.role)}</select>
+        <select id="ws"><option value="">All statuses</option>${opt({ new: "New", contacted: "Contacted", onboarded: "Onboarded", spam: "Spam" }, wl.status)}</select>
+        <span class="mono">${rows.length} shown</span>
+        <button class="btn btn-ghost btn-sm" id="wcsv" style="margin-left:auto">Export CSV</button>
+      </div>
+      ${rows.length ? `<div class="table-wrap"><table><thead><tr><th>Joined</th><th>Name</th><th>Contact</th><th>Wants</th><th>From · occupation</th><th>Comment</th><th>Status</th><th>Notes</th></tr></thead><tbody>
+      ${rows.map((w) => `<tr data-id="${w.id}"><td class="mono">${when(w.created_at)}${w.updated_at && w.updated_at !== w.created_at ? `<br><span class="muted">upd. ${when(w.updated_at)}</span>` : ""}</td>
+        <td><b>${esc(w.full_name)}</b><br><span class="muted">${esc(w.lang)}</span></td>
+        <td>${w.email ? `<a href="mailto:${esc(w.email)}">${esc(w.email)}</a>` : ""}${w.email && w.phone_e164 ? "<br>" : ""}${w.phone_e164 ? `<a class="mono" href="tel:${esc(w.phone_e164)}">${esc(w.phone_e164)}</a>` : ""}</td>
+        <td>${esc(ROLE[w.role] || w.role)}</td>
+        <td>${esc(w.location || "—")}<br><span class="muted">${esc(w.occupation || "")}</span></td>
+        <td style="max-width:280px;white-space:pre-wrap">${esc(w.comment || "")}${w.source ? `<br><span class="muted">via ${esc(w.source)}</span>` : ""}</td>
+        <td><select class="wst">${opt({ new: "New", contacted: "Contacted", onboarded: "Onboarded", spam: "Spam" }, w.status)}</select></td>
+        <td><input type="text" class="wnote" value="${esc(w.admin_notes || "")}" placeholder="add a note" style="min-width:140px"></td></tr>`).join("")}
+      </tbody></table></div>` : `<p class="muted">${all.length ? "Nothing matches the filters." : "No sign-ups yet. The form is at the bottom of jooop.me."}</p>`}`;
+    const rerender = () => paneWaitlist(el);
+    el.querySelector("#wq").addEventListener("input", (e) => { wl.q = e.target.value; clearTimeout(paneWaitlist.t); paneWaitlist.t = setTimeout(() => { rerender(); const i = el.querySelector("#wq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); });
+    el.querySelector("#wr").addEventListener("change", (e) => { wl.role = e.target.value; rerender(); });
+    el.querySelector("#ws").addEventListener("change", (e) => { wl.status = e.target.value; rerender(); });
+    const save = async (tr, patch) => {
+      try { await api("waitlist_update", Object.assign({ id: tr.dataset.id }, patch)); Object.assign(all.find((w) => w.id === tr.dataset.id), patch); toast("Saved"); }
+      catch (e) { toast(e.message); }
+    };
+    el.querySelectorAll(".wst").forEach((s) => s.addEventListener("change", () => save(s.closest("tr"), { status: s.value })));
+    el.querySelectorAll(".wnote").forEach((i) => i.addEventListener("change", () => save(i.closest("tr"), { admin_notes: i.value })));
+    el.querySelector("#wcsv").addEventListener("click", () => {
+      const cols = ["created_at", "full_name", "email", "phone_e164", "role", "location", "occupation", "comment", "lang", "source", "status", "admin_notes"];
+      // Quote cells with commas or quotes; prefix a ' to anything a spreadsheet would run as a formula (phone numbers are fine).
+      const cell = (v) => { let t = String(v == null ? "" : v); if (/^[=@\t\r]/.test(t) || (/^[+\-]/.test(t) && !/^[+\-][\d ]+$/.test(t))) t = "'" + t; return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+      const csv = [cols.join(","), ...rows.map((w) => cols.map((c) => cell(w[c])).join(","))].join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+      a.download = "jooop-waitlist-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+    });
   }
 
   async function paneBot(el) {
